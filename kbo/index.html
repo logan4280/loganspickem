@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Pick'em KBO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pick'em KBO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d2150">
+<script>
+  var APP = "https://script.google.com/a/macros/widemobile.com/s/AKfycbz3JGUDEERrRSAWvbIKZRPwVQdJAYa3R_6LYBCoFZ0PxuofRgt73w2bYoFnTfCsVaLO/exec?l=kbo";
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  var force = location.search.indexOf('install') >= 0;
+  var skip = false; try { skip = localStorage.getItem('pickem_skip') === '1'; } catch (e) {}
+  /* 홈 화면 아이콘으로 열었거나, 아이폰이 아니거나, 안내를 그만 보기로 했으면 바로 앱으로 */
+  if (!force && (standalone || !ios || skip)) location.replace(APP);
+</script>
+<style>
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; background: linear-gradient(160deg, #0d2150, #1a66f2);
+    color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .box { padding: 32px 24px; max-width: 380px; }
+  img.icon { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  h1 { font-size: 24px; margin: 18px 0 6px; }
+  p { opacity: .85; font-size: 15px; line-height: 1.5; margin: 0 0 22px; }
+  .go { display: block; background: #fff; color: #0d2150; font-weight: 800; font-size: 17px; padding: 16px; border-radius: 14px; text-decoration: none; }
+  .steps { background: rgba(255,255,255,.12); border-radius: 16px; padding: 16px 18px; text-align: left; font-size: 15px; line-height: 1.9; margin-top: 22px; }
+  .steps b { display: block; margin-bottom: 4px; }
+  .skip { display: inline-block; margin-top: 16px; color: #fff; opacity: .7; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <img class="icon" src="../apple-touch-icon.png" alt="">
+  <h1>Logan's Pick'em</h1>
+  <p>⚾ KBO 우리 팀 승패 맞히기</p>
+  <a class="go" href="https://script.google.com/a/macros/widemobile.com/s/AKfycbz3JGUDEERrRSAWvbIKZRPwVQdJAYa3R_6LYBCoFZ0PxuofRgt73w2bYoFnTfCsVaLO/exec?l=kbo">앱 열기</a>
+  <div class="steps">
+    <b>📲 홈 화면에 아이콘 추가 (사파리)</b>
+    1. 아래쪽 공유 버튼 <span style="font-size:18px">⎋</span> 누르기<br>
+    2. <b style="display:inline">홈 화면에 추가</b> 누르기<br>
+    3. 이름 그대로 두고 <b style="display:inline">추가</b>
+  </div>
+  <a class="skip" href="https://script.google.com/a/macros/widemobile.com/s/AKfycbz3JGUDEERrRSAWvbIKZRPwVQdJAYa3R_6LYBCoFZ0PxuofRgt73w2bYoFnTfCsVaLO/exec?l=kbo" onclick="try{localStorage.setItem('pickem_skip','1')}catch(e){}">이미 추가했어요, 다음부터 바로 열기 ›</a>
+</div>
+</body>
+</html>
