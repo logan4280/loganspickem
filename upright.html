@@ -15,6 +15,34 @@
 @media(max-width:700px){.game{padding:0 14px}.topbar{height:85px;gap:8px}.brand{gap:7px}.brand>svg{width:24px}h1{font-size:20px;letter-spacing:2px}h1 span{font-size:7px;letter-spacing:1px;margin-top:5px}.modes{padding:4px}.modes button{font-size:12px;padding:8px 14px}.personal-best{display:none}.icon-button{width:32px;height:32px}.arena{min-height:355px;border-radius:14px}.scoreboard{padding:20px 18px}.round-info,.score-info{min-width:83px}.round-info>span{font-size:9px;letter-spacing:1px}.round-dots{gap:6px}.round-dots i{width:8px;height:8px}.distance{width:120px}.distance strong{font-size:36px}.distance>span{font-size:10px;letter-spacing:1px}.distance small{font-size:11px}.score-info strong{font-size:25px}.field-caption{bottom:18px;left:12px;right:12px;font-size:12px;text-align:center}.live-pill{display:none}.console{display:block;padding:22px 4px 14px}.meters{gap:22px}.meter-heading{align-items:flex-start;flex-direction:column;gap:7px;margin-bottom:15px}.meter-heading label{font-size:14px}.meter-heading>span{font-size:11px;min-height:14px}.meter-labels{font-size:8px;letter-spacing:.8px}.target-key{font-size:9px;letter-spacing:0}.kick-button{width:100%;height:62px;margin-top:23px;flex-direction:row;gap:16px;border-radius:9px;box-shadow:0 4px 0 #92ad48}#buttonLabel{font-size:18px}footer{padding:7px 4px 13px;font-size:10px;justify-content:space-between;gap:6px}footer>button{font-size:11px}.practice-distance{left:18px;top:104px;padding:10px}.practice-distance input{width:90px}.practice-distance span{display:none}.result-card{padding:24px 18px}.result-card h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){button,.meter-card{transition:none}}
 
+.wind-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 9px;
+  border: 1px solid #67838b80;
+  border-radius: 5px;
+  background: #0b1925d9;
+  color: #b9cbd1;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.wind-readout b { color: #c3eefe; font-variant-numeric: tabular-nums; }
+.practice-distance select {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid #526466;
+  border-radius: 4px;
+  padding: 5px 6px;
+  font: inherit;
+  font-size: 13px;
+}
+@media(max-width:700px) {
+  .wind-readout { gap: 5px; padding: 5px 6px; font-size: 11px; }
+  .result-stats { flex-wrap: wrap; gap: 10px 15px; }
+}
+
 </style>
 </head>
 <body>
@@ -31,9 +59,23 @@
     <div class="scoreboard">
       <div class="round-info"><span id="roundLabel">CHALLENGE</span><div id="roundDots" class="round-dots" aria-label="5번의 킥"></div></div>
       <div class="distance"><strong id="distanceValue">25</strong><span>YARDS</span><small>필드골 거리</small></div>
-      <div class="score-info"><span>성공</span><strong><b id="scoreValue">0</b><small id="scoreTotal">/ 5</small></strong></div>
+      <div class="score-info">
+        <span>성공</span><strong><b id="scoreValue">0</b><small id="scoreTotal">/ 5</small></strong>
+        <div class="wind-readout" id="windReadout"><span>바람</span><b id="windValue">없음</b></div>
+      </div>
     </div>
-    <div class="practice-distance" id="practiceDistance" hidden><label for="distanceSlider">거리 설정</label><input id="distanceSlider" type="range" min="20" max="65" step="5" value="35"><span>20–65 YD</span></div>
+    <div class="practice-distance" id="practiceDistance" hidden>
+      <label for="distanceSlider">거리 설정</label>
+      <input id="distanceSlider" type="range" min="20" max="65" step="5" value="35">
+      <label for="practiceWind">바람 설정</label>
+      <select id="practiceWind">
+        <option value="0">바람 없음</option>
+        <option value="-8">← 8 MPH</option>
+        <option value="8" selected>→ 8 MPH</option>
+        <option value="-16">← 16 MPH</option>
+        <option value="16">→ 16 MPH</option>
+      </select>
+    </div>
     <div class="result-card" id="resultCard" hidden role="status" aria-live="polite"><span id="resultEyebrow">IT'S GOOD</span><h2 id="resultTitle">필드골 성공!</h2><p id="resultDetail"></p><div id="resultStats" class="result-stats"></div></div>
     <div class="field-caption"><span class="live-pill">NIGHT SESSION</span><span id="fieldHint">화살표가 골대 중앙을 향할 때 멈추세요</span></div>
     <div class="yard-mark">KICKER'S VIEW</div>
@@ -54,30 +96,43 @@
 // Distances in yards for the UI, meters / seconds for the simulation.
 const MAX_ANGLE=18, HALF_GOAL=2.8194, CROSSBAR=3.048;
 const G=9.81, LOFT=35*Math.PI/180, START_Z=.4, BALL_RADIUS=.14;
+// Game balance: each mph of crosswind adds this much sideways acceleration.
+const CROSSWIND_ACCELERATION_PER_MPH = 0.12;
 function minPower(yards){
   const d=yards*.9144;
   const range=d/(1-(CROSSBAR+BALL_RADIUS-START_Z)/(d*Math.tan(LOFT)));
   return Math.max(0,Math.min(1,(range/.9144-18)/64));
 }
-function trajectory(kick,t){return{x:kick.vx*t,y:kick.vy*t,z:START_Z+kick.vz*t-G*t*t/2};}
-function evaluateKick(yards,angle,power){
+function trajectory(kick, time) {
+  const halfTimeSquared = time * time / 2;
+  return {
+    x: kick.vx * time + kick.ax * halfTimeSquared,
+    y: kick.vy * time,
+    z: START_Z + kick.vz * time - G * halfTimeSquared,
+  };
+}
+function evaluateKick(yards,angle,power,windMph=0){
   const distance=yards*.9144,theta=angle*Math.PI/180;
   const range=(18+64*Math.max(0,Math.min(1,power)))*.9144;
   const speed=Math.sqrt(range*G/Math.sin(2*LOFT));
   const vx=speed*Math.cos(LOFT)*Math.sin(theta),vy=speed*Math.cos(LOFT)*Math.cos(theta),vz=speed*Math.sin(LOFT);
   const planeTime=distance/vy,groundTime=(vz+Math.sqrt(vz*vz+2*G*START_Z))/G;
-  const x=vx*planeTime,z=START_Z+vz*planeTime-G*planeTime*planeTime/2;
+  const ax = windMph * CROSSWIND_ACCELERATION_PER_MPH;
+  const {x,z} = trajectory({vx,vy,vz,ax},planeTime);
+  const timeInPlay = Math.min(groundTime, planeTime);
+  const windDriftYards = ax * timeInPlay ** 2 / (2 * .9144);
   const short=groundTime<planeTime,wide=Math.abs(x)>HALF_GOAL+BALL_RADIUS;
   const post=!short&&((Math.abs(Math.abs(x)-HALF_GOAL)<=BALL_RADIUS&&z>=CROSSBAR-BALL_RADIUS&&z<=9.144+BALL_RADIUS)||(Math.abs(z-CROSSBAR)<=BALL_RADIUS&&Math.abs(x)<=HALF_GOAL+BALL_RADIUS));
   const good=!short&&!post&&Math.abs(x)<HALF_GOAL-BALL_RADIUS&&z>CROSSBAR+BALL_RADIUS;
   const reason=good?'good':short?'short':post?'post':wide||Math.abs(x)>=HALF_GOAL-BALL_RADIUS?'wide':'low';
-  return{good,reason,x,z,vx,vy,vz,planeTime,groundTime,displayEnd:Math.min(groundTime,planeTime+.3)};
+  return{good,reason,x,z,vx,vy,vz,ax,windDriftYards,planeTime,groundTime,displayEnd:Math.min(groundTime,planeTime+.3)};
 }
 
 const $ = id => document.getElementById(id);
 const canvas = $('field'), ctx = canvas.getContext('2d');
 const distances = [25, 35, 45, 55, 60];
-const state = {mode:'challenge',phase:'aim',round:0,distance:25,score:0,attempts:0,results:[],aim:0,power:0,aimClock:0,powerClock:0,flightTime:0,flight:null,result:null,sound:false,best:0};
+const challengeWindSpeeds = [6, 8, 10, 13, 16];
+const state = {mode:'challenge',phase:'aim',round:0,distance:25,score:0,attempts:0,results:[],aim:0,power:0,windMph:0,aimClock:0,powerClock:0,flightTime:0,flight:null,result:null,sound:false,best:0};
 try { state.best = Math.min(5,Math.max(0,Number(localStorage.getItem('upright-best'))||0)); } catch {}
 $('best').textContent = state.best;
 let w=0,h=0,last=0,audio=null,sceneTime=0;
@@ -96,8 +151,15 @@ function beep(type){
 }
 function button(label,sub='클릭 또는 <kbd>SPACE</kbd>',disabled=false){$('buttonLabel').textContent=label;$('buttonSub').innerHTML=sub;$('kickButton').disabled=disabled;}
 function announce(text){$('announcer').textContent=text;}
+function windLabel(windMph) {
+  return windMph ? `${windMph < 0 ? '←' : '→'} ${Math.abs(windMph)} MPH` : '없음';
+}
 function renderHud(){
   $('distanceValue').textContent=state.distance;$('scoreValue').textContent=state.score;
+  $('windValue').textContent = windLabel(state.windMph);
+  $('windReadout').setAttribute('aria-label', state.windMph
+    ? `바람은 ${state.windMph < 0 ? '왼쪽' : '오른쪽'}으로 시속 ${Math.abs(state.windMph)}마일`
+    : '바람 없음');
   $('scoreTotal').textContent=state.mode==='challenge'?'/ 5':`/ ${state.attempts}`;
   $('roundLabel').textContent=state.mode==='challenge'?'CHALLENGE':'PRACTICE';
   $('roundDots').innerHTML=state.mode==='challenge'?distances.map((_,i)=>`<i class="${state.results[i]===true?'good':state.results[i]===false?'miss':i===state.round?'current':''}"></i>`).join(''):'';
@@ -106,17 +168,27 @@ function renderHud(){
   $('challengeMode').setAttribute('aria-pressed',state.mode==='challenge');$('practiceMode').setAttribute('aria-pressed',state.mode==='practice');
   const safeAngle=Math.atan(HALF_GOAL/(state.distance*.9144))*180/Math.PI;
   const safeWidth=safeAngle/MAX_ANGLE*100;
+  $('aimSafe').hidden = state.windMph !== 0;
   $('aimSafe').style.left=`${50-safeWidth/2}%`;$('aimSafe').style.width=`${safeWidth}%`;
   const min=Math.min(1,minPower(state.distance)+.045);$('powerTarget').style.left=`${min*100}%`;
 }
 function prepare(){
   state.phase='aim';state.aimClock=0;state.powerClock=0;state.aim=0;state.power=0;state.flightTime=0;state.flight=null;state.result=null;trail=[];particles=[];
+  state.windMph = state.mode === 'challenge'
+    ? (Math.random() < .5 ? -1 : 1) * challengeWindSpeeds[state.round]
+    : Number($('practiceWind').value);
   $('resultCard').hidden=true;$('aimCard').className='meter-card active';$('powerCard').className='meter-card';
-  $('aimValue').textContent='중앙을 노리세요';$('powerValue').textContent='방향 선택 후 시작';$('resultStats').style.gap='';
-  $('fieldHint').textContent='화살표가 골대 중앙을 향할 때 멈추세요';
-  $('distanceSlider').disabled=false;button('방향 선택');renderHud();updateMeters();
+  const aimSide = state.windMph < 0 ? '오른쪽' : '왼쪽';
+  $('aimValue').textContent = state.windMph ? '바람 반대쪽을 노리세요' : '중앙을 노리세요';
+  $('powerValue').textContent='방향 선택 후 시작';$('resultStats').style.gap='';
+  const hint = state.windMph ? `바람을 감안해 골대 ${aimSide}을 노리세요` : '화살표가 골대 중앙을 향할 때 멈추세요';
+  $('fieldHint').textContent = hint;
+  $('distanceSlider').disabled = false;
+  $('practiceWind').disabled = false;
+  button('방향 선택');renderHud();updateMeters();
+  announce(`${state.distance}야드. ${hint}`);
 }
-function reset(mode=state.mode){state.mode=mode;state.round=0;state.score=0;state.attempts=0;state.results=[];state.distance=mode==='challenge'?distances[0]:Number($('distanceSlider').value);prepare();announce(`${state.distance}야드. 방향을 선택하세요.`);}
+function reset(mode=state.mode){state.mode=mode;state.round=0;state.score=0;state.attempts=0;state.results=[];state.distance=mode==='challenge'?distances[0]:Number($('distanceSlider').value);prepare();}
 function updateMeters(){
   const aimPercent=(state.aim/MAX_ANGLE+1)*50;
   $('aimNeedle').style.left=`${aimPercent}%`;
@@ -131,14 +203,15 @@ function action(){
     $('aimCard').className='meter-card locked';$('powerCard').className='meter-card active';
     $('aimValue').textContent=Math.abs(state.aim)<.5?'중앙':`${state.aim<0?'왼쪽':'오른쪽'} ${Math.abs(state.aim).toFixed(1)}°`;
     $('fieldHint').textContent='파워가 표시된 권장 구간에 들어오면 킥!';$('distanceSlider').disabled=true;
+    $('practiceWind').disabled = true;
     button('킥!');beep('lock');announce('방향 선택 완료. 파워를 선택하세요.');
   }else if(state.phase==='power'){
-    state.phase='flight';state.flightTime=0;state.flight=evaluateKick(state.distance,state.aim,state.power);state.result=state.flight;
+    state.phase='flight';state.flightTime=0;state.flight=evaluateKick(state.distance,state.aim,state.power,state.windMph);state.result=state.flight;
     $('powerValue').textContent=`${Math.round(state.power*100)}% 확정`;$('powerCard').className='meter-card locked';
     $('fieldHint').textContent='';button('공이 날아갑니다','골대 통과를 지켜보세요',true);beep('kick');
   }else if(state.phase==='result'){
     if(state.mode==='challenge'&&state.round===distances.length-1){showSummary();}
-    else{if(state.mode==='challenge'){state.round++;state.distance=distances[state.round];}prepare();announce(`${state.distance}야드. 다음 킥입니다.`);}
+    else{if(state.mode==='challenge'){state.round++;state.distance=distances[state.round];}prepare();}
   }else if(state.phase==='summary'){reset();}
 }
 function finishKick(){
@@ -148,8 +221,12 @@ function finishKick(){
   $('resultCard').hidden=false;$('resultCard').classList.toggle('missed',!r.good);
   $('resultEyebrow').textContent=r.good?"IT'S GOOD!":r.reason==='post'?'DOINK!':'NO GOOD';
   $('resultTitle').textContent=r.good?'필드골 성공!':r.reason==='short'?'거리가 부족해요':r.reason==='low'?'조금 더 강하게!':r.reason==='post'?'골대를 맞혔어요!':r.x<0?'왼쪽으로 빗나갔어요':'오른쪽으로 빗나갔어요';
-  $('resultDetail').textContent=r.good?`${state.distance}야드 킥이 골대를 통과했습니다.`:r.reason==='short'?'파워를 높여 골대까지 공을 보내세요.':r.reason==='low'?'골대까지 갔지만 크로스바를 넘지 못했습니다.':r.reason==='post'?'아주 아깝습니다. 중앙을 조금 더 정확하게 노려보세요.':'방향을 중앙에 조금 더 가깝게 맞춰보세요.';
+  $('resultDetail').textContent=r.good?`${state.distance}야드 킥이 골대를 통과했습니다.`:r.reason==='short'?'파워를 높여 골대까지 공을 보내세요.':r.reason==='low'?'골대까지 갔지만 크로스바를 넘지 못했습니다.':r.reason==='post'?'골대에 닿았습니다. 방향과 파워를 조금 조정해 보세요.':`다음 킥은 ${r.x < 0 ? '오른쪽' : '왼쪽'}으로 조금 더 조준해 보세요.`;
   $('resultStats').innerHTML=`<span>방향 <b>${Math.abs(state.aim)<.5?'중앙':`${state.aim<0?'L':'R'} ${Math.abs(state.aim).toFixed(1)}°`}</b></span><span>파워 <b>${Math.round(state.power*100)}%</b></span>`;
+  if (state.windMph) {
+    const driftDirection = r.windDriftYards < 0 ? '←' : '→';
+    $('resultStats').insertAdjacentHTML('beforeend', `<span>바람으로 밀림 <b>${driftDirection} ${Math.abs(r.windDriftYards).toFixed(1)} YD</b></span>`);
+  }
   $('fieldHint').textContent=r.good?'깔끔한 킥입니다. 다음 거리에도 도전해보세요.':'타이밍을 다시 잡아보세요.';
   button(state.mode==='challenge'?(state.round===4?'최종 결과 보기':`다음 킥 / ${distances[state.round+1]} YD`):'한 번 더');
   renderHud();beep(r.good?'good':'miss');announce(`${$('resultTitle').textContent}. ${$('resultDetail').textContent}`);
@@ -167,6 +244,7 @@ $('kickButton').addEventListener('click',action);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();if(!e.repeat)action();}});
 $('restart').addEventListener('click',()=>reset());$('challengeMode').addEventListener('click',()=>reset('challenge'));$('practiceMode').addEventListener('click',()=>reset('practice'));
 $('distanceSlider').addEventListener('input',()=>{state.distance=Number($('distanceSlider').value);prepare();});
+$('practiceWind').addEventListener('change', prepare);
 $('sound').addEventListener('click',()=>{state.sound=!state.sound;$('sound').classList.toggle('enabled',state.sound);$('sound').setAttribute('aria-label',`사운드 ${state.sound?'끄기':'켜기'}`);$('sound').title=`사운드 ${state.sound?'끄기':'켜기'}`;$('sound').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z${state.sound?'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14':'M16 9l5 6m0-6-5 6'}"/></svg>`;if(state.sound)beep('lock');});
 document.addEventListener('visibilitychange',()=>{last=performance.now();});
 
@@ -207,8 +285,19 @@ function goal(){
   line3([-HALF_GOAL,d,CROSSBAR],[HALF_GOAL,d,CROSSBAR],'#f2d676',thick);
   line3([-HALF_GOAL,d,CROSSBAR],[-HALF_GOAL,d,9.144],'#f8df84',thick);line3([HALF_GOAL,d,CROSSBAR],[HALF_GOAL,d,9.144],'#f8df84',thick);
   ctx.shadowBlur=0;line3([0,d,0],[0,d,1.6],'#273735',thick*3);
-  // Wind ribbons are decorative and do not affect kick physics.
-  for(const side of [-1,1]){const pt=project(side*HALF_GOAL,d,9.144);ctx.fillStyle='#edc971';ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x+10+Math.sin(sceneTime*2)*2,pt.y+2);ctx.lineTo(pt.x+5,pt.y+4);ctx.lineTo(pt.x,pt.y+2);ctx.fill();}
+  // The ribbons point in the direction the wind pushes the ball.
+  const ribbonLength = Math.sign(state.windMph) * (6 + Math.abs(state.windMph) * .55);
+  const ripple = Math.sin(sceneTime * (2 + Math.abs(state.windMph) * .25));
+  for (const side of [-1, 1]) {
+    const pt = project(side * HALF_GOAL, d, 9.144);
+    ctx.fillStyle = '#edc971';
+    ctx.beginPath();
+    ctx.moveTo(pt.x, pt.y);
+    ctx.lineTo(pt.x + ribbonLength, pt.y + 2 + ripple);
+    ctx.lineTo(pt.x + ribbonLength * .65, pt.y + 5 + ripple);
+    ctx.lineTo(pt.x, pt.y + 3);
+    ctx.fill();
+  }
   ctx.restore();
 }
 function football(x,y,size,rotation=0,opacity=1){
