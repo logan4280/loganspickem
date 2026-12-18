@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>풋볼 전술 노트</title>
+<style>
+:root { --bg: #0e1726; --card: #16223a; --card2: #1c2b48; --line: #2a3b5c; --text: #eef3fb; --muted: #94a6c4; --acc: #ffd84d; --blue: #5aa9ff; --red: #ff6b6b; --green: #3ddc84;
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; -webkit-text-size-adjust: 100%; }
+button { font: inherit; cursor: pointer; }
+.top { position: sticky; top: 0; z-index: 5; background: rgba(14,23,38,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 600; }
+.tabs button.on { background: var(--acc); color: #1d1a08; border-color: var(--acc); }
+main { max-width: 760px; margin: 0 auto; padding: 14px 12px 40px; }
+.intro { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin: 2px 4px 14px; }
+.lvl { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-left: 6px; vertical-align: 2px; }
+.lvl.b { background: rgba(61,220,132,.16); color: var(--green); }
+.lvl.m { background: rgba(90,169,255,.16); color: var(--blue); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 14px; overflow: hidden; }
+.card h3 { margin: 0; padding: 14px 16px 0; font-size: 17px; }
+.card h3 small { font-size: 12.5px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+.body { padding: 8px 16px 14px; font-size: 14px; line-height: 1.65; color: #d6e0f0; }
+.body p { margin: 6px 0; }
+.body ul { margin: 6px 0; padding-left: 18px; }
+.body li { margin: 3px 0; }
+.body b { color: #fff; }
+.body .k { color: var(--acc); font-weight: 700; }
+.tag { display: inline-block; font-size: 12px; background: var(--card2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; margin: 2px 4px 2px 0; color: #c9d6ee; }
+.tag.good { border-color: rgba(61,220,132,.45); color: var(--green); }
+.tag.bad { border-color: rgba(255,107,107,.45); color: var(--red); }
+.dg { position: relative; background: #13301f; }
+.dg svg { display: block; width: 100%; height: auto; }
+.play { position: absolute; right: 10px; bottom: 10px; border: 0; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; }
+.play:hover { background: rgba(0,0,0,.75); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 16px 0; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+td.n { white-space: nowrap; color: var(--acc); font-weight: 700; }
+.search { width: 100%; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 14px; font-size: 14.5px; margin-bottom: 12px; outline: none; }
+.search:focus { border-color: var(--blue); }
+.gl { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.gi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.55; color: #d6e0f0; }
+.gi b { color: #fff; font-size: 14.5px; }
+.gi em { font-style: normal; color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+.gi.hit { border-color: var(--acc); box-shadow: 0 0 0 2px rgba(255,216,77,.25); }
+.sub { margin: 22px 4px 10px; font-size: 15px; font-weight: 800; color: #fff; }
+.sub:first-child { margin-top: 4px; }
+.qz { padding: 14px 16px; }
+.qz .qn { font-size: 12.5px; color: var(--muted); }
+.qz .qt { font-size: 15.5px; font-weight: 700; margin: 6px 0 12px; line-height: 1.5; }
+.qz .op { display: block; width: 100%; text-align: left; background: var(--card2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: 14px; }
+.qz .op:hover:not(:disabled) { border-color: var(--blue); }
+.qz .op.ok { border-color: var(--green); background: rgba(61,220,132,.14); }
+.qz .op.no { border-color: var(--red); background: rgba(255,107,107,.12); }
+.qz .ex { margin-top: 10px; font-size: 13.5px; line-height: 1.6; color: #cfdaee; background: rgba(255,255,255,.04); border-radius: 10px; padding: 10px 12px; }
+.qz .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.btn { border: 0; background: var(--acc); color: #1d1a08; border-radius: 10px; padding: 9px 16px; font-weight: 800; font-size: 14px; }
+.btn.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+.qres { text-align: center; padding: 22px 16px; }
+.qres .big { font-size: 40px; font-weight: 900; color: var(--acc); }
+.qres p { color: #cfdaee; margin: 6px 0; font-size: 14px; }
+.note { font-size: 12.5px; color: var(--muted); margin: 8px 4px; line-height: 1.55; }
+@media (min-width: 640px) { .gl { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="top"><nav class="tabs" id="tabs"></nav></div>
+<main id="main"></main>
+<script>
+(function () {
+'use strict';
+/* =========================================================
+   그림 엔진: 필드 위 선수 / 루트 / 존을 SVG로 그리고 ▶ 누르면 움직임
+   좌표: 가로 360 / 세로 240, 스크리미지 라인 y=150, 1야드 ≈ 5px (그림용 대략치)
+   ========================================================= */
+var W = 360, H = 240, LOS = 150;
+var COL = { pass: '#ffd84d', run: '#ff9f43', block: '#ffffff', qb: '#8fd3ff', motion: '#ffffff', def: '#ff6b6b', drop: '#ff9b9b', ball: '#c8763d' };
+var uid = 0;
+
+function fieldBg(opt) {
+  var s = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#1d5434"/>';
+  for (var i = 0; i < 10; i++) s += '<rect x="0" y="' + (i * 25 - 0) + '" width="' + W + '" height="12.5" fill="#215c39" opacity=".55"/>';
+  for (var y = LOS - 100; y <= H; y += 25) s += '<line x1="12" x2="' + (W - 12) + '" y1="' + y + '" y2="' + y + '" stroke="#fff" stroke-opacity=".18"/>';
+  for (var y2 = 0; y2 <= H; y2 += 5) { s += '<line x1="150" x2="154" y1="' + y2 + '" y2="' + y2 + '" stroke="#fff" stroke-opacity=".14"/><line x1="206" x2="210" y1="' + y2 + '" y2="' + y2 + '" stroke="#fff" stroke-opacity=".14"/>'; }
+  s += '<line x1="12" x2="12" y1="0" y2="' + H + '" stroke="#fff" stroke-opacity=".45" stroke-width="2"/><line x1="' + (W - 12) + '" x2="' + (W - 12) + '" y1="0" y2="' + H + '" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>';
+  if (!opt.noLos) s += '<line x1="12" x2="' + (W - 12) + '" y1="' + LOS + '" y2="' + LOS + '" stroke="#5aa9ff" stroke-width="2" stroke-dasharray="6 4" opacity=".85"/>';
+  if (opt.first) s += '<line x1="12" x2="' + (W - 12) + '" y1="' + opt.first + '" y2="' + opt.first + '" stroke="#ffd84d" stroke-width="2.5" opacity=".9"/>';
+  return s;
+}
+function markers(id) {
+  var m = '<defs>';
+  ['pass', 'run', 'qb', 'motion', 'def', 'drop'].forEach(function (k) {
+    m += '<marker id="' + id + k + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + COL[k] + '"/></marker>';
+  });
+  m += '<marker id="' + id + 'block" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M5 0 L5 10" stroke="#fff" stroke-width="2.6"/></marker>';
+  return m + '</defs>';
+}
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+/* d = { o: [[id,x,y,label,role]], x: [[id,x,y,label]], r: [{p, d, k, t:[a,b]}], z: [[cx,cy,rx,ry,'deep'|'under',label]], man: [[defId, offId]], ball: {from,to,t:[a,b]}, first, noLos, txt: [[x,y,text,color]] } */
+function diagram(d) {
+  var id = 'g' + (++uid);
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http:' + '/' + '/www.w3.org/2000/svg" data-id="' + id + '">' + markers(id) + fieldBg(d);
+  var pos = {};
+  (d.o || []).forEach(function (p) { pos[p[0]] = [p[1], p[2]]; });
+  (d.x || []).forEach(function (p) { pos[p[0]] = [p[1], p[2]]; });
+  (d.z || []).forEach(function (z) {
+    var deep = z[4] === 'deep';
+    s += '<ellipse cx="' + z[0] + '" cy="' + z[1] + '" rx="' + z[2] + '" ry="' + z[3] + '" fill="' + (deep ? 'rgba(90,169,255,.22)' : 'rgba(255,216,77,.16)') + '" stroke="' + (deep ? 'rgba(90,169,255,.7)' : 'rgba(255,216,77,.55)') + '" stroke-dasharray="4 3"/>';
+    if (z[5]) s += '<text x="' + z[0] + '" y="' + (z[1] - z[3] + 12) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + (deep ? '#bfe0ff' : '#ffe9a0') + '">' + esc(z[5]) + '</text>';
+  });
+  (d.man || []).forEach(function (m) {
+    var a = pos[m[0]], b = pos[m[1]]; if (!a || !b) return;
+    s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#ff9b9b" stroke-width="1.2" stroke-dasharray="2 3" opacity=".8"/>';
+  });
+  (d.r || []).forEach(function (r, i) {
+    var st = pos[r.p]; if (!st) return;
+    var k = r.k || 'pass';
+    var dash = k === 'motion' || k === 'drop' || k === 'qb' || r.alt ? ' stroke-dasharray="5 4"' : '';
+    var mk = k === 'block' ? id + 'block' : id + k;
+    s += '<path class="rt" data-p="' + r.p + '" data-t0="' + (r.t ? r.t[0] : .12) + '" data-t1="' + (r.t ? r.t[1] : .85) + '"' + (r.alt ? ' data-alt="1"' : '') +
+      ' d="M' + st[0] + ' ' + st[1] + ' ' + r.d + '" fill="none" stroke="' + COL[k] + '" stroke-width="' + (k === 'block' ? 2 : 2.4) + '"' + dash +
+      ' stroke-linecap="round" stroke-linejoin="round" marker-end="url(#' + mk + ')" opacity="' + (r.alt ? .6 : .95) + '"/>';
+    if (r.n != null) {
+      var e = r.d.trim().split(/\s+/).slice(-2), ex = parseFloat(e[0].replace(/[A-Za-z]/g, '')), ey = parseFloat(e[1]);
+      s += '<g class="lbl"><circle cx="' + (ex + (r.nx || 0)) + '" cy="' + (ey + (r.ny || -9)) + '" r="7" fill="#0e1726" stroke="#ffd84d"/><text x="' + (ex + (r.nx || 0)) + '" y="' + (ey + (r.ny || -9) + 3.3) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#ffd84d">' + r.n + '</text></g>';
+    }
+  });
+  (d.txt || []).forEach(function (t) { s += '<text x="' + t[0] + '" y="' + t[1] + '" text-anchor="middle" font-size="' + (t[4] || 10) + '" font-weight="800" fill="' + (t[3] || '#ffd84d') + '">' + esc(t[2]) + '</text>'; });
+  (d.x || []).forEach(function (p) {
+    s += '<g class="pl" data-id="' + p[0] + '" transform="translate(' + p[1] + ' ' + p[2] + ')"><circle r="8.5" fill="#3a1418" stroke="#ff6b6b" stroke-width="1.6"/><text y="3.4" text-anchor="middle" font-size="' + (String(p[3]).length > 2 ? 6.5 : 8.5) + '" font-weight="800" fill="#ffb3b3">' + esc(p[3]) + '</text></g>';
+  });
+  (d.o || []).forEach(function (p) {
+    var role = p[4] || '', fill = role === 'qb' ? '#ffd84d' : role === 'ol' ? '#cfd8e6' : '#ffffff';
+    s += '<g class="pl" data-id="' + p[0] + '" transform="translate(' + p[1] + ' ' + p[2] + ')"><circle r="8.5" fill="' + fill + '" stroke="#0e1726" stroke-width="1.4"/><text y="3.4" text-anchor="middle" font-size="' + (String(p[3]).length > 2 ? 6.5 : 8.5) + '" font-weight="800" fill="#0e1726">' + esc(p[3]) + '</text></g>';
+  });
+  if (d.ball) s += '<ellipse class="ball" rx="4.2" ry="2.8" fill="' + COL.ball + '" stroke="#fff" stroke-width=".8" style="display:none"/>';
+  return s + '</svg>';
+}
+
+/* ▶ 재생: 길(path)을 따라 선수가 움직이고, 공은 던지는 순간부터 받는 선수에게 날아감 */
+function animate(box, d) {
+  var svg = box.querySelector('svg'); if (!svg || svg._run) return;
+  svg._run = true;
+  var paths = [].slice.call(svg.querySelectorAll('path.rt')).filter(function (p) { return !p.dataset.alt; });
+  var alts = [].slice.call(svg.querySelectorAll('path.rt[data-alt]'));
+  var lbls = [].slice.call(svg.querySelectorAll('.lbl'));
+  var pls = {}; [].slice.call(svg.querySelectorAll('g.pl')).forEach(function (g) { pls[g.dataset.id] = g; });
+  var start0 = {}; Object.keys(pls).forEach(function (k) { start0[k] = pls[k].getAttribute('transform'); });
+  var byP = {};
+  paths.forEach(function (p) { var L = p.getTotalLength(); p._L = L; p._mk = p.getAttribute('marker-end'); p.removeAttribute('marker-end'); p.style.strokeDasharray = L + ' ' + L; p.style.strokeDashoffset = L; (byP[p.dataset.p] = byP[p.dataset.p] || []).push(p); });
+  alts.forEach(function (p) { p.style.opacity = 0; });
+  lbls.forEach(function (l) { l.style.opacity = 0; });
+  var ball = svg.querySelector('.ball');
+  var DUR = d.dur || 3200, t0 = null;
+  function posAt(id, t) {
+    var list = byP[id];
+    var g = pls[id]; if (!g) return [0, 0];
+    if (!list) { var m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(start0[id]); return [+m[1], +m[2]]; }
+    var cur = null;
+    list.forEach(function (p) { var a = +p.dataset.t0, b = +p.dataset.t1; if (t >= a) cur = { p: p, f: Math.min(1, (t - a) / (b - a)) }; });
+    if (!cur) { var p0 = list[0].getPointAtLength(0); return [p0.x, p0.y]; }
+    var pt = cur.p.getPointAtLength(cur.p._L * cur.f); return [pt.x, pt.y];
+  }
+  function frame(now) {
+    if (t0 == null) t0 = now;
+    var t = Math.min(1, (now - t0) / DUR);
+    paths.forEach(function (p) { var a = +p.dataset.t0, b = +p.dataset.t1, f = Math.max(0, Math.min(1, (t - a) / (b - a))); p.style.strokeDashoffset = p._L * (1 - f); if (f >= 1 && p._mk && !p.getAttribute('marker-end')) p.setAttribute('marker-end', p._mk); });
+    Object.keys(byP).forEach(function (id) { var xy = posAt(id, t); pls[id].setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + ')'); });
+    if (ball && d.ball) {
+      var bt = d.ball.t, a = posAt(d.ball.from, bt[0]), b = posAt(d.ball.to, bt[1]);
+      if (t < bt[0]) ball.style.display = 'none';
+      else if (t <= bt[1]) { var f = (t - bt[0]) / (bt[1] - bt[0]); ball.style.display = ''; ball.setAttribute('cx', a[0] + (b[0] - a[0]) * f); ball.setAttribute('cy', a[1] + (b[1] - a[1]) * f - Math.sin(f * Math.PI) * 18); }
+      else { var c = posAt(d.ball.to, t); ball.style.display = ''; ball.setAttribute('cx', c[0]); ball.setAttribute('cy', c[1] - 6); }
+    }
+    if (t < 1) requestAnimationFrame(frame);
+    else {
+      alts.forEach(function (p) { p.style.opacity = ''; });
+      lbls.forEach(function (l) { l.style.opacity = ''; });
+      setTimeout(function () {
+        Object.keys(pls).forEach(function (k) { pls[k].setAttribute('transform', start0[k]); });
+        paths.forEach(function (p) { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; if (p._mk) p.setAttribute('marker-end', p._mk); });
+        if (ball) ball.style.display = 'none';
+        svg._run = false;
+        var b = box.querySelector('.play'); if (b) b.textContent = '▶ 다시 보기';
+      }, 1400);
+    }
+  }
+  var b = box.querySelector('.play'); if (b) b.textContent = '재생 중…';
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 자주 쓰는 배치 ---------- */
+var OL = [['LT', 140, 160, '', 'ol'], ['LG', 160, 160, '', 'ol'], ['C', 180, 160, 'C', 'ol'], ['RG', 200, 160, '', 'ol'], ['RT', 220, 160, '', 'ol']];
+function off(extra) { return OL.concat(extra); }
+var GUN = [['QB', 180, 192, 'QB', 'qb'], ['RB', 157, 192, 'RB']];
+var UC = [['QB', 180, 173, 'QB', 'qb']];
+var WR2x2 = [['X', 40, 160, 'X'], ['H', 92, 165, 'H'], ['Y', 268, 165, 'Y'], ['Z', 320, 165, 'Z']];
+var WR11 = [['X', 40, 160, 'X'], ['H', 92, 165, 'H'], ['TE', 242, 160, 'TE'], ['Z', 320, 165, 'Z']];
+var D43 = [['DE1', 130, 140, 'DE'], ['DT1', 168, 140, 'DT'], ['DT2', 194, 140, 'DT'], ['DE2', 233, 140, 'DE'], ['W', 150, 114, 'W'], ['M', 182, 110, 'M'], ['S', 222, 114, 'S'],
+  ['CB1', 40, 132, 'CB'], ['CB2', 320, 132, 'CB'], ['FS', 165, 52, 'FS'], ['SS', 245, 72, 'SS']];
+/* 2x2 상대 니켈 수비 (커버리지 그림 공통) */
+function nickel(o) {
+  o = o || {};
+  return [['DE1', 132, 140, 'DE'], ['DT1', 168, 140, 'DT'], ['DT2', 194, 140, 'DT'], ['DE2', 230, 140, 'DE'], ['W', 160, 112, 'W'], ['M', 203, 112, 'M'],
+    ['NB', 92, 126, 'NB'], ['CB1', 40, o.cbY || 132, 'CB'], ['CB2', 320, o.cbY || 132, 'CB'], ['S1', o.s1x || 120, o.s1y || 62, 'S'], ['S2', o.s2x || 240, o.s2y || 62, 'S']];
+}
+
+/* =========================================================
+   내용
+   ========================================================= */
+var SECTIONS = [
+  { id: 'basics', name: '기초', intro: '풋볼을 처음 볼 때 꼭 알아야 할 규칙과 포지션을 정리했습니다. 그림의 <b>▶</b> 버튼을 누르면 선수가 움직입니다.' },
+  { id: 'formation', name: '공격 포메이션', intro: '스냅 직전 공격팀이 서는 모양입니다. 포메이션만 봐도 런인지 패스인지, 어느 쪽으로 갈지 힌트가 됩니다.' },
+  { id: 'routes', name: '리시버 루트', intro: '리시버가 달리는 길(루트)입니다. 바깥쪽으로 꺾으면 홀수, 안쪽으로 꺾으면 짝수 번호를 붙이는 "루트 트리"가 기본입니다.' },
+  { id: 'plays', name: '공격 작전', intro: '런 작전과 패스 콘셉트입니다. 패스 콘셉트는 여러 루트를 묶어 수비 한 명을 곤란하게(두 선택지 사이에 두게) 만드는 게 핵심입니다.' },
+  { id: 'defense', name: '수비 배치', intro: '수비 앞쪽(라인 + 라인배커) 모양과 블리츠입니다.' },
+  { id: 'coverage', name: '커버리지', intro: '패스 수비 방식입니다. 맨투맨(사람을 따라감)과 지역 방어(구역을 지킴), 그리고 깊은 곳을 지키는 세이프티 수가 핵심입니다.' },
+  { id: 'glossary', name: '용어 / 반칙', intro: '중계와 경기 기록에서 자주 나오는 말입니다. 검색해서 찾을 수 있습니다.' },
+  { id: 'quiz', name: '퀴즈', intro: '' }
+];
+
+var LG = { pass: ['#ffd84d', '패스 루트'], run: ['#ff9f43', '볼 캐리어'], block: ['#ffffff', '블록'], qb: ['#8fd3ff', 'QB 이동'], def: ['#ff6b6b', '수비 이동'] };
+
+var ITEMS = {
+basics: [
+  { t: '경기장', lv: 'b', svg: 'overview', html:
+    '<ul><li>길이 <b>100야드</b>(약 91m) + 양 끝 <b>엔드존</b> 10야드씩, 폭 53⅓야드</li>' +
+    '<li>가운데가 50야드 라인, 양쪽으로 40 / 30 / 20 / 10 순서로 줄어듭니다</li>' +
+    '<li>공을 들고 상대 엔드존에 들어가거나, 엔드존 안에서 패스를 받으면 <b>터치다운</b></li>' +
+    '<li>상대 20야드 라인 안쪽을 <b>레드존</b>이라고 부릅니다 (득점 확률이 크게 올라가는 구역)</li></ul>' },
+  { t: '다운 시스템', lv: 'b', d: { first: 100, o: off(GUN.concat(WR11)), txt: [[300, 96, '퍼스트 다운 라인 (10야드)', '#ffd84d', 9], [300, 146, '스크리미지 라인', '#9cc8ff', 9]] }, html:
+    '<p>공격은 <b>4번의 기회(다운)</b> 안에 <b>10야드</b>를 전진해야 합니다. 성공하면 다시 4번의 기회가 생깁니다(<span class="k">퍼스트 다운</span>).</p>' +
+    '<ul><li><b>1st & 10</b>: 첫 번째 기회, 10야드 남음</li><li><b>3rd & 2</b>: 세 번째 기회, 2야드 남음 → 짧아서 런/패스 다 가능</li>' +
+    '<li><b>3rd & 12</b>: 길어서 거의 패스 → 수비가 블리츠나 깊은 수비로 대비</li>' +
+    '<li><b>4th down</b>: 보통 <b>펀트</b>(차서 넘김)나 <b>필드골</b>을 선택, 짧게 남았으면 <b>고(Go for it)</b> 시도</li></ul>' +
+    '<p>중계 화면의 노란 선이 퍼스트 다운 라인, 파란 선이 스크리미지 라인(공이 놓인 곳)입니다.</p>' },
+  { t: '점수 내는 방법', lv: 'b', html:
+    '<table><tr><th>득점</th><th>점수</th><th>설명</th></tr>' +
+    '<tr><td>터치다운 (TD)</td><td class="n">6점</td><td>공을 가지고 상대 엔드존에 들어감</td></tr>' +
+    '<tr><td>PAT (엑스트라 포인트)</td><td class="n">1점</td><td>TD 뒤 킥. 33야드 거리라 대부분 성공</td></tr>' +
+    '<tr><td>2점 컨버전</td><td class="n">2점</td><td>TD 뒤 킥 대신 2야드 라인에서 한 번 더 공격</td></tr>' +
+    '<tr><td>필드골 (FG)</td><td class="n">3점</td><td>골포스트 사이로 차 넣음. 거리 = 공 위치 + 17야드 정도</td></tr>' +
+    '<tr><td>세이프티</td><td class="n">2점</td><td>공격팀이 자기 엔드존에서 태클당함 → 수비팀 2점 + 공격권</td></tr></table>' +
+    '<p class="note">※ 그래서 7점(TD+PAT), 3점(FG) 단위로 점수가 자주 움직이고, 8점 차 이상이면 "두 번의 공격(투 포제션)"이 필요하다고 표현합니다.</p>' },
+  { t: '경기 시간', lv: 'b', html:
+    '<ul><li><b>15분 × 4쿼터</b>, 2쿼터 뒤 하프타임</li><li>타임아웃: 하프마다 팀당 <b>3개</b></li>' +
+    '<li><b>투미닛 워닝</b>: 2쿼터 / 4쿼터 남은 시간 2:00에 자동으로 시계가 멈춤</li>' +
+    '<li>패스가 실패(인컴플리트)하거나 선수가 사이드라인 밖으로 나가면 시계가 멈춤 → 막판에는 사이드라인 쪽 패스가 많아지는 이유</li>' +
+    '<li>연장전: 정규시즌 10분(무승부 가능), 플레이오프 15분 반복(승부 날 때까지)</li></ul>' },
+  { t: '공격 포지션', lv: 'b', d: { o: off(GUN.concat(WR11)), txt: [[180, 150 + 27, '', '#fff']] }, html:
+    '<ul><li><b>QB (쿼터백)</b>: 스냅을 받아 패스하거나 런을 넘겨주는 사령탑</li>' +
+    '<li><b>OL (오펜시브 라인)</b>: 가운데 C(센터) + 양옆 G(가드) + 바깥 T(태클) 5명. 패스 막고 런 길 열기</li>' +
+    '<li><b>RB (러닝백)</b>: 주로 공을 들고 뛰는 선수. FB(풀백)는 RB 앞에서 길을 뚫는 블로커</li>' +
+    '<li><b>WR (와이드 리시버)</b>: 패스를 받는 선수. 바깥 X / Z, 안쪽 슬롯(H)으로 구분</li>' +
+    '<li><b>TE (타이트 엔드)</b>: 라인 옆에 붙어 블록도 하고 패스도 받는 하이브리드</li></ul>' },
+  { t: '수비 포지션', lv: 'b', d: { o: off(GUN.concat(WR11)), x: D43 }, html:
+    '<ul><li><b>DL (디펜시브 라인)</b>: DE(엔드)와 DT(태클). 런을 막고 QB에게 달려듦(패스 러시)</li>' +
+    '<li><b>LB (라인배커)</b>: 두 번째 줄. 런 태클 + 짧은 패스 수비 + 블리츠까지 만능. 가운데 M(마이크)이 수비 사령탑</li>' +
+    '<li><b>CB (코너백)</b>: 바깥 리시버를 막는 선수</li>' +
+    '<li><b>S (세이프티)</b>: 가장 뒤의 최후 방어선. FS(프리)는 깊은 곳, SS(스트롱)는 런 수비에도 가담</li>' +
+    '<li><b>NB (니켈백)</b>: 슬롯 리시버를 막는 세 번째 코너백</li></ul>' },
+  { t: '스페셜팀', lv: 'b', html:
+    '<ul><li><b>K (키커)</b>: 킥오프 / 필드골 / PAT 담당</li><li><b>P (펀터)</b>: 4다운에 공을 멀리 차서 넘김</li>' +
+    '<li><b>LS (롱 스내퍼)</b>: 펀트·필드골 때 공을 정확히 뒤로 보내는 전문가</li><li><b>KR / PR (리터너)</b>: 상대 킥을 받아 돌아오는 선수</li>' +
+    '<li><b>터치백</b>: 킥을 엔드존에서 받고 무릎 꿇기 등으로 끝내면 정해진 위치(킥오프는 자기 35야드)에서 공격 시작</li>' +
+    '<li><b>페어 캐치</b>: 펀트를 받을 때 손을 흔들면 태클당하지 않는 대신 뛰지 못함</li></ul>' },
+  { t: '퍼스널 번호 (11 / 12 / 21)', lv: 'm', html:
+    '<p>중계에서 "11 퍼스널"처럼 부르는 숫자는 <b>RB 수 + TE 수</b>입니다. 나머지는 WR이라 WR 수 = 5 − (RB + TE)입니다.</p>' +
+    '<table><tr><th>퍼스널</th><th>RB / TE / WR</th><th>특징</th></tr>' +
+    '<tr><td class="n">11</td><td>1 / 1 / 3</td><td>현대 NFL에서 가장 많이 씀. 패스 위주</td></tr>' +
+    '<tr><td class="n">12</td><td>1 / 2 / 2</td><td>런과 플레이액션에 강함</td></tr>' +
+    '<tr><td class="n">21</td><td>2 / 1 / 2</td><td>풀백이 있는 전통적 런 배치</td></tr>' +
+    '<tr><td class="n">10</td><td>1 / 0 / 4</td><td>넓게 펼쳐 패스</td></tr>' +
+    '<tr><td class="n">13 / 22</td><td>무거운 배치</td><td>골라인 / 짧은 거리</td></tr></table>' +
+    '<p>수비는 이에 맞춰 사람을 바꿉니다. WR 3명(11)이면 <b>니켈</b>(DB 5명), WR 4명 이상이면 <b>다임</b>(DB 6명)으로 맞서는 게 보통입니다.</p>' }
+],
+formation: [
+  { t: '샷건', sub: 'Shotgun', lv: 'b', d: { o: off(GUN.concat(WR11)) }, html:
+    '<p>QB가 센터 뒤 5~7야드 떨어져 서서 스냅을 받는 배치입니다. 현재 NFL에서 가장 많이 쓰입니다.</p>' +
+    '<span class="tag good">수비를 멀리 보고 빨리 던짐</span><span class="tag good">패스 러시에 여유</span><span class="tag bad">런 방향이 어느 정도 읽힘</span>' +
+    '<p>RB가 QB 옆에 서 있으면 보통 반대쪽으로 달리는 런이 나오기 쉽습니다.</p>' },
+  { t: '언더 센터 (싱글백)', sub: 'Under Center', lv: 'b', d: { o: off(UC.concat([['RB', 180, 205, 'RB']], WR11)) }, html:
+    '<p>QB가 센터 바로 뒤에서 손으로 공을 받습니다. RB 1명이 뒤에 서면 "싱글백"이라 부릅니다.</p>' +
+    '<span class="tag good">런과 플레이액션이 자연스러움</span><span class="tag good">RB가 어느 쪽이든 출발 가능</span><span class="tag bad">QB가 뒤로 물러나는(드롭백) 시간이 필요</span>' },
+  { t: '피스톨', sub: 'Pistol', lv: 'm', d: { o: off([['QB', 180, 185, 'QB', 'qb'], ['RB', 180, 208, 'RB']].concat(WR11)) }, html:
+    '<p>샷건보다 가깝게(약 4야드) 선 QB 바로 뒤에 RB가 일렬로 섭니다. 샷건의 시야 + 언더 센터의 런 장점을 섞은 배치입니다.</p>' +
+    '<span class="tag good">RB가 양쪽 어디로든 출발 → 런 방향 숨김</span><span class="tag good">옵션 / RPO와 궁합</span>' },
+  { t: 'I 포메이션', sub: 'I-Formation (21 퍼스널)', lv: 'b', d: { o: off(UC.concat([['FB', 180, 190, 'FB'], ['RB', 180, 210, 'RB'], ['X', 40, 160, 'X'], ['TE', 242, 160, 'TE'], ['Z', 320, 165, 'Z']])) }, html:
+    '<p>QB, 풀백, 러닝백이 알파벳 I처럼 일렬로 섭니다. 풀백이 먼저 구멍을 뚫고 RB가 따라가는 <b>파워 런</b>의 상징입니다.</p>' +
+    '<span class="tag good">짧은 거리 / 골라인 런</span><span class="tag good">강한 플레이액션</span><span class="tag bad">리시버가 2명뿐이라 패스 선택지 적음</span>' },
+  { t: '트립스 (3x1)', sub: 'Trips', lv: 'm', d: { o: off(GUN.concat([['X', 40, 160, 'X'], ['TE', 242, 160, 'TE'], ['H', 278, 165, 'H'], ['Z', 322, 165, 'Z']])) }, html:
+    '<p>한쪽에 리시버 3명, 반대쪽에 1명을 둡니다. 수비가 3명 쪽으로 사람을 더 보내면 반대쪽 1명이 1대1이 됩니다.</p>' +
+    '<span class="tag good">수비 커버리지를 드러나게 함</span><span class="tag good">1대1 매치업 만들기</span>' },
+  { t: '엠프티', sub: 'Empty', lv: 'm', d: { o: off([['QB', 180, 192, 'QB', 'qb'], ['X', 36, 160, 'X'], ['H', 82, 165, 'H'], ['TE', 242, 160, 'TE'], ['RB', 284, 165, 'RB'], ['Z', 326, 165, 'Z']]) }, html:
+    '<p>백필드에 QB만 남기고 5명을 모두 넓게 펼칩니다. RB까지 리시버로 씁니다.</p>' +
+    '<span class="tag good">수비를 가장 넓게 흩어 놓음</span><span class="tag good">빠른 패스</span><span class="tag bad">블로커가 5명뿐 → 블리츠에 약함</span><span class="tag bad">런이 거의 없다는 게 읽힘</span>' }
+],
+routes: [],
+plays: [],
+defense: [],
+coverage: []
+};
+
+/* ---------- 루트 트리 ---------- */
+var RX = 70, RY = 160;
+var ROUTES = [
+  { n: 0, k: '힛치', e: 'Hitch', d: 'L70 124 L75 131', y: '5~6야드', h: '앞으로 달리다 멈춰 QB 쪽으로 돌아섬. 코너백이 뒤로 물러나 있을 때 빠르고 안전한 패스.' },
+  { n: 1, k: '플랫', e: 'Flat', d: 'L70 152 L30 146', y: '0~2야드', h: '바로 사이드라인 쪽으로. 보통 RB / TE가 많이 뜀. 긴 루트와 짝을 이뤄 수비를 위아래로 벌림.' },
+  { n: 2, k: '슬랜트', e: 'Slant', d: 'L70 147 L122 108', y: '3~8야드', h: '2~3걸음 뒤 안쪽 대각선. 가장 빠른 패스 중 하나로 프레스 / 맨투맨과 블리츠 상대로 강함.' },
+  { n: 3, k: '컴백', e: 'Comeback', d: 'L70 86 L56 97', y: '12~15야드', h: '깊게 가는 척하다 사이드라인 쪽 뒤로 꺾어 돌아옴. 고(9번)를 겁내 물러나는 코너백 상대로 효과적.' },
+  { n: 4, k: '컬', e: 'Curl', d: 'L70 96 L80 106', y: '10~12야드', h: '깊게 달리다 안쪽으로 돌아서 수비 빈 곳에 자리 잡음. 지역 방어의 틈을 노림.' },
+  { n: 5, k: '아웃', e: 'Out', d: 'L70 110 L24 110', y: '10야드 전후', h: '직각으로 사이드라인 쪽. 잡고 바로 밖으로 나가 시계를 멈출 수 있어 막판에 많이 씀.' },
+  { n: 6, k: '인 / 디그', e: 'In / Dig', d: 'L70 100 L162 100', y: '10~15야드', h: '직각으로 안쪽. 라인배커 뒤, 세이프티 앞 공간을 가로지름.' },
+  { n: 7, k: '코너', e: 'Corner', d: 'L70 100 L28 56', y: '10~12야드 후 꺾음', h: '안쪽으로 갈 듯하다 사이드라인 쪽 깊은 곳으로. 커버 2의 코너백과 세이프티 사이 빈 곳을 노림.' },
+  { n: 8, k: '포스트', e: 'Post', d: 'L70 100 L122 40', y: '10~12야드 후 꺾음', h: '골포스트(가운데) 쪽 깊은 대각선. 세이프티가 한 명뿐이거나 없을 때 큰 한 방.' },
+  { n: 9, k: '고 / 플라이', e: 'Go / Fly', d: 'L70 12', y: '끝까지', h: '그대로 직진. 빠른 리시버의 무기이자 다른 루트 공간을 비워 주는(클리어) 역할.' }
+];
+function routeTree() {
+  return { o: off(GUN.concat([['X', RX, RY, 'X']])), r: ROUTES.map(function (r) { return { p: 'X', d: r.d, n: r.n, nx: r.n === 1 ? -8 : r.n === 5 ? -10 : 0, ny: r.n === 9 ? 10 : r.n === 1 ? 0 : r.n === 5 ? 0 : -9, t: [.1, .9] }; }) };
+}
+ITEMS.routes.push({ t: '루트 트리 한눈에 보기', lv: 'b', d: routeTree(), legend: ['pass'], noPlay: true, html:
+  '<p>왼쪽 바깥 리시버(X) 기준입니다. <b>홀수 = 바깥쪽</b>(사이드라인), <b>짝수 = 안쪽</b>(필드 가운데), 숫자가 클수록 대체로 깊습니다. 팀마다 번호는 조금씩 다르지만 이름은 거의 같습니다.</p>' +
+  '<p>아래 각 루트의 ▶를 누르면 공이 날아가는 모습까지 볼 수 있습니다.</p>' });
+ROUTES.forEach(function (r) {
+  ITEMS.routes.push({ t: r.n + '번 ' + r.k, sub: r.e, lv: 'b', d: { o: off(GUN.concat([['X', RX, RY, 'X']])), x: [['CB', r.n === 9 || r.n === 3 ? 62 : 76, 112, 'CB']], r: [{ p: 'X', d: r.d, t: [.08, .8] }], ball: { from: 'QB', to: 'X', t: [r.n >= 7 || r.n === 9 ? .42 : .45, r.n === 9 ? .82 : .78] } },
+    html: '<p><span class="tag">깊이 ' + r.y + '</span></p><p>' + r.h + '</p>' });
+});
+ITEMS.routes.push(
+  { t: '드래그 / 셸로 크로스', sub: 'Drag', lv: 'm', d: { o: off(GUN.concat([['H', 92, 165, 'H']])), r: [{ p: 'H', d: 'L100 146 L200 140 L290 140' }], ball: { from: 'QB', to: 'H', t: [.5, .75] } }, html:
+    '<p>슬롯이나 TE가 3~5야드 깊이로 필드를 가로지릅니다. 라인배커 아래로 빠져나가 공을 받고 그대로 달리는(YAC) 루트입니다. 맨투맨 상대로 특히 좋습니다.</p>' },
+  { t: '시임', sub: 'Seam', lv: 'm', d: { o: off(GUN.concat([['H', 92, 165, 'H'], ['TE', 242, 160, 'TE']])), r: [{ p: 'TE', d: 'L246 100 L250 20' }], ball: { from: 'QB', to: 'TE', t: [.45, .8] } }, html:
+    '<p>슬롯 / TE가 해시 근처를 따라 수직으로 깊게 올라갑니다. 커버 3의 깊은 3구역 사이, 커버 2의 두 세이프티 사이 "봉합선(seam)"을 찢는 루트입니다.</p>' },
+  { t: '휠', sub: 'Wheel', lv: 'm', d: { o: off(GUN.concat([['X', 40, 160, 'X']])), r: [{ p: 'RB', d: 'L130 180 L80 160 L66 130 L60 40' }, { p: 'X', d: 'L40 120 L110 100', alt: false }], ball: { from: 'QB', to: 'RB', t: [.5, .85] } }, html:
+    '<p>RB가 사이드라인 쪽으로 나갔다가 바퀴처럼 위로 꺾어 깊게 올라갑니다. 바깥 리시버가 안쪽으로 들어가며 수비를 끌고 가면, 라인배커가 RB를 쫓아 깊게 따라가기 어렵습니다.</p>' },
+  { t: '스윙', sub: 'Swing', lv: 'b', d: { o: off(GUN), r: [{ p: 'RB', d: 'Q128 196 110 176' }], ball: { from: 'QB', to: 'RB', t: [.35, .6] } }, html:
+    '<p>RB가 QB 옆에서 바깥으로 휘어 나가 공을 받습니다. 블리츠로 수비가 몰려올 때 바깥으로 빠르게 공을 빼는 안전판입니다.</p>' },
+  { t: '더블 무브 (스터터 고)', sub: 'Double Move', lv: 'm', d: { o: off(GUN.concat([['X', RX, RY, 'X']])), x: [['CB', 70, 128, 'CB']], r: [{ p: 'X', d: 'L70 124 L75 130 L70 120 L70 12', t: [.05, .85] }, { p: 'CB', d: 'L72 128 L74 112 L72 60', k: 'def', t: [.25, .9] }], ball: { from: 'QB', to: 'X', t: [.45, .85] } }, html:
+    '<p>짧은 루트(힛치 / 슬랜트)를 하는 척 멈추고, 수비가 앞으로 달려드는 순간 다시 깊게 달립니다. 짧은 패스를 몇 번 보여준 뒤에 쓰면 효과가 큽니다.</p>' }
+);
+
+/* ---------- 공격 작전 ---------- */
+ITEMS.plays.push(
+  { t: '인사이드 존', sub: 'Inside Zone', lv: 'b', legend: ['run', 'block'], d: { o: off(GUN.concat(WR11)), x: D43, r: [
+      { p: 'LT', d: 'L148 146', k: 'block', t: [.05, .3] }, { p: 'LG', d: 'L168 146', k: 'block', t: [.05, .3] }, { p: 'C', d: 'L188 146', k: 'block', t: [.05, .3] }, { p: 'RG', d: 'L200 146', k: 'block', t: [.05, .3] }, { p: 'RT', d: 'L228 146', k: 'block', t: [.05, .3] },
+      { p: 'QB', d: 'L176 188', k: 'qb', t: [.05, .2] }, { p: 'RB', d: 'L178 182 L198 150 L204 96', k: 'run', t: [.12, .9] }, { p: 'RB', d: 'L178 182 L170 150 L160 100', k: 'run', alt: 1 }] }, html:
+    '<p>라인 5명이 한쪽 방향으로 한 발씩 함께 밀며 "구역"을 맡아 블록합니다. RB는 정해진 구멍이 아니라 <b>수비가 움직이는 걸 보고</b> 열린 틈으로 들어갑니다(점선 = 반대로 꺾는 컷백).</p>' +
+    '<span class="tag">가장 기본이 되는 런</span><span class="tag">RB의 눈(비전)이 중요</span>' },
+  { t: '아웃사이드 존', sub: 'Outside Zone / Stretch', lv: 'm', legend: ['run', 'block'], d: { o: off(UC.concat([['RB', 180, 205, 'RB'], ['X', 40, 160, 'X'], ['TE', 242, 160, 'TE'], ['Z', 320, 165, 'Z']])), x: D43, r: [
+      { p: 'LT', d: 'L158 150', k: 'block', t: [.05, .3] }, { p: 'LG', d: 'L178 150', k: 'block', t: [.05, .3] }, { p: 'C', d: 'L198 150', k: 'block', t: [.05, .3] }, { p: 'RG', d: 'L218 148', k: 'block', t: [.05, .3] }, { p: 'RT', d: 'L236 148', k: 'block', t: [.05, .3] }, { p: 'TE', d: 'L254 146', k: 'block', t: [.05, .3] },
+      { p: 'QB', d: 'L196 182', k: 'qb', t: [.02, .2] }, { p: 'RB', d: 'L236 184 L262 160 L268 96', k: 'run', t: [.08, .9] }] }, html:
+    '<p>라인 전체가 옆으로 크게 이동하며 블록하고, RB는 TE 바깥쪽을 겨냥해 옆으로 달리다 <b>한 번 꺾어(원 컷)</b> 올라갑니다. 수비 라인을 옆으로 끌고 가서 생긴 틈을 씁니다.</p>' +
+    '<span class="tag">플레이액션 부트렉과 세트</span><span class="tag">빠른 라인 / RB에 유리</span>' },
+  { t: '파워', sub: 'Power', lv: 'm', legend: ['run', 'block'], d: { o: off(UC.concat([['FB', 180, 190, 'FB'], ['RB', 180, 210, 'RB'], ['X', 40, 160, 'X'], ['TE', 242, 160, 'TE'], ['Z', 320, 165, 'Z']])), x: D43, r: [
+      { p: 'LG', d: 'L158 172 L214 174 L222 122', k: 'block', t: [.06, .55] }, { p: 'FB', d: 'L222 162 L232 146', k: 'block', t: [.06, .4] },
+      { p: 'RG', d: 'L192 148', k: 'block', t: [.05, .3] }, { p: 'RT', d: 'L200 147', k: 'block', t: [.05, .3] }, { p: 'TE', d: 'L226 146', k: 'block', t: [.05, .3] }, { p: 'C', d: 'L168 148', k: 'block', t: [.05, .3] },
+      { p: 'QB', d: 'L190 182', k: 'qb', t: [.02, .2] }, { p: 'RB', d: 'L196 196 L212 160 L216 92', k: 'run', t: [.2, .95] }] }, html:
+    '<p>반대쪽 가드(LG)가 라인 뒤로 돌아 나와(<b>풀링</b>) 길을 앞에서 열고, 풀백은 끝의 수비(DE)를 밀어냅니다. 런 방향 쪽에 블로커 숫자가 많아지는 "힘으로 미는" 런입니다.</p>' +
+    '<span class="tag">짧은 거리에 강함</span><span class="tag">풀링 가드를 보면 런 방향이 보임</span>' },
+  { t: '플레이액션 부트렉', sub: 'Play-Action Bootleg', lv: 'm', legend: ['pass', 'qb', 'run'], d: { o: off(UC.concat([['RB', 180, 205, 'RB'], ['X', 40, 160, 'X'], ['TE', 242, 160, 'TE'], ['Z', 320, 165, 'Z']])), x: D43, r: [
+      { p: 'RB', d: 'L222 192 L236 160', k: 'run', t: [.05, .4] }, { p: 'QB', d: 'L196 186 L184 190 L118 182', k: 'qb', t: [.05, .55] },
+      { p: 'X', d: 'L40 20', t: [.08, .9] }, { p: 'TE', d: 'L232 150 L180 112 L100 100', t: [.1, .75] }, { p: 'Z', d: 'L320 120 L230 70', t: [.08, .85] }] , ball: { from: 'QB', to: 'TE', t: [.58, .78] } }, html:
+    '<p>런을 하는 척 RB에게 공을 건네는 시늉(<b>페이크</b>)을 하고, QB는 반대쪽으로 굴러 나가며(부트렉) 던집니다. 런을 막으려고 앞으로 나온 라인배커 뒤가 비게 됩니다.</p>' +
+    '<span class="tag good">런이 잘 될수록 더 잘 통함</span><span class="tag">QB가 이동하며 던짐</span>' },
+  { t: 'RB 스크린', sub: 'Screen', lv: 'b', legend: ['pass', 'block', 'def'], d: { o: off(GUN.concat(WR11)), x: D43.slice(0, 4), r: [
+      { p: 'DE1', d: 'L150 178', k: 'def', t: [.05, .45] }, { p: 'DT1', d: 'L172 178', k: 'def', t: [.05, .45] },
+      { p: 'QB', d: 'L182 206', k: 'qb', t: [.02, .3] }, { p: 'LT', d: 'L136 170 L110 152', k: 'block', t: [.25, .7] }, { p: 'LG', d: 'L150 172 L124 140', k: 'block', t: [.25, .7] }, { p: 'C', d: 'L168 172 L140 130', k: 'block', t: [.25, .7] },
+      { p: 'RB', d: 'L150 186 L124 176 L118 172', t: [.15, .55] }, { p: 'RB', d: 'L118 172 L120 80', k: 'run', t: [.6, .98] }], ball: { from: 'QB', to: 'RB', t: [.42, .58] } }, html:
+    '<p>라인이 일부러 수비를 통과시켜 QB 쪽으로 끌어들인 뒤, 옆으로 빠져나가 RB 앞에 벽을 만듭니다. QB는 수비가 덮치기 직전 살짝 넘깁니다.</p>' +
+    '<span class="tag good">블리츠 / 강한 패스 러시에 역습</span><span class="tag bad">수비가 안 속으면 손실</span>' },
+  { t: 'RPO', sub: 'Run-Pass Option', lv: 'm', legend: ['run', 'pass'], d: { o: off(GUN.concat(WR11)), x: D43, r: [
+      { p: 'RB', d: 'L178 182 L198 150 L204 110', k: 'run', t: [.1, .9] }, { p: 'H', d: 'L96 150 L140 116', t: [.1, .6] }, { p: 'W', d: 'L154 126', k: 'def', t: [.1, .4] }], txt: [[150, 104, '이 선수를 읽음', '#ff9b9b', 9]] }, html:
+    '<p>런과 패스를 한 작전에 같이 넣고, QB가 스냅 후 <b>수비 한 명(주로 라인배커)</b>을 보고 고릅니다.</p>' +
+    '<ul><li>라인배커가 런을 막으러 앞으로 나오면 → 그 뒤로 가는 슬랜트 패스</li><li>라인배커가 패스 쪽에 머물면 → RB에게 넘겨 런</li></ul>' +
+    '<p>수비 한 명이 두 가지를 동시에 막을 수 없게 만드는 원리입니다.</p>' },
+  { t: '메시', sub: 'Mesh', lv: 'm', legend: ['pass'], d: { o: off(GUN.concat(WR2x2)), x: nickel(), r: [
+      { p: 'H', d: 'L100 138 L200 128 L290 126' }, { p: 'Y', d: 'L262 134 L170 124 L70 122' }, { p: 'X', d: 'L40 60 L60 40' }, { p: 'Z', d: 'L320 100 L300 60' }, { p: 'RB', d: 'Q130 196 110 170' }], ball: { from: 'QB', to: 'H', t: [.5, .72] } }, html:
+    '<p>두 리시버가 5~6야드 깊이에서 서로 스치듯 반대 방향으로 가로지릅니다. 맨투맨 수비는 서로 부딪히거나 돌아가야 해서 한 명이 놓치기 쉽고(<b>러브 / 픽 효과</b>), 지역 방어라면 빈 곳에 멈춰 섭니다.</p>' +
+    '<span class="tag good">맨투맨 킬러</span><span class="tag">짧고 확실한 패스</span>' },
+  { t: '스매시', sub: 'Smash', lv: 'm', legend: ['pass', 'def'], d: { o: off(GUN.concat(WR2x2)), x: nickel(), z: [[60, 120, 42, 16, 'under', '플랫'], [90, 52, 70, 34, 'deep', '딥 1/2']], r: [
+      { p: 'X', d: 'L40 126 L45 133', t: [.08, .4] }, { p: 'H', d: 'L92 104 L44 58', t: [.08, .75] }, { p: 'CB1', d: 'L44 124', k: 'def', t: [.35, .55] }], ball: { from: 'QB', to: 'H', t: [.52, .76] } }, html:
+    '<p>바깥 리시버는 짧은 <b>힛치</b>, 안쪽 리시버는 깊은 <b>코너</b>를 뜁니다. 커버 2의 코너백은 짧은 구역을 맡아 둘 중 하나만 막을 수 있습니다.</p>' +
+    '<ul><li>코너백이 힛치로 다가오면 → 머리 위 코너 루트</li><li>코너백이 뒤로 물러나면 → 힛치</li></ul>' +
+    '<p>이렇게 한 수비수를 위아래로 갈라놓는 것을 <span class="k">하이-로우</span>라고 합니다.</p>' },
+  { t: '플러드', sub: 'Flood / Sail', lv: 'm', legend: ['pass'], d: { o: off(GUN.concat(WR11)), x: nickel({ s1x: 180, s1y: 48, s2x: 245, s2y: 100 }), z: [[300, 52, 48, 34, 'deep', '딥 1/3'], [300, 120, 42, 16, 'under', '플랫']], r: [
+      { p: 'Z', d: 'L320 20' }, { p: 'TE', d: 'L246 104 L318 84' }, { p: 'RB', d: 'L200 176 L300 140' }, { p: 'QB', d: 'L214 188', k: 'qb', t: [.05, .35] }], ball: { from: 'QB', to: 'TE', t: [.5, .78] } }, html:
+    '<p>한쪽 사이드에 <b>깊게 / 중간 / 얕게</b> 세 명을 겹겹이 보냅니다. 바깥 리시버가 깊은 수비를 끌고 올라가면, 중간 깊이의 TE와 얕은 RB 중 빈 쪽으로 던집니다.</p>' +
+    '<span class="tag good">커버 3 상대로 대표적인 콘셉트</span><span class="tag">부트렉과 자주 결합</span>' },
+  { t: '포 버티컬', sub: 'Four Verticals', lv: 'm', legend: ['pass'], d: { o: off(GUN.concat(WR2x2)), x: nickel({ s1x: 180, s1y: 48, s2x: 245, s2y: 100 }), z: [[60, 45, 50, 32, 'deep'], [180, 40, 58, 32, 'deep'], [300, 45, 50, 32, 'deep']], r: [
+      { p: 'X', d: 'L40 10' }, { p: 'H', d: 'L96 100 L128 12' }, { p: 'Y', d: 'L264 100 L232 12' }, { p: 'Z', d: 'L320 10' }, { p: 'RB', d: 'L156 150' }], ball: { from: 'QB', to: 'H', t: [.48, .82] } }, html:
+    '<p>리시버 4명이 모두 깊게 달립니다. 깊은 수비가 3명(커버 3)이라면 4명을 다 막을 수 없어 안쪽 두 명(시임) 중 하나가 비게 됩니다.</p>' +
+    '<span class="tag good">커버 3 / 커버 1에 강함</span><span class="tag bad">QB가 오래 버텨야 함</span>' },
+  { t: 'QB 스닉 / 터시 푸시', sub: 'QB Sneak', lv: 'b', legend: ['run'], d: { o: off(UC.concat([['TE', 242, 160, 'TE'], ['RB', 180, 196, 'RB']])), x: D43.slice(0, 7), r: [{ p: 'QB', d: 'L180 140', k: 'run', t: [.1, .6] }, { p: 'RB', d: 'L180 160', k: 'run', t: [.15, .6] }, { p: 'C', d: 'L180 144', k: 'block', t: [.05, .4] }] }, html:
+    '<p>1야드 이하가 남았을 때 QB가 스냅을 받자마자 센터 바로 뒤로 밀고 들어갑니다. 뒤에서 동료가 QB를 밀어주는 형태를 "터시 푸시(브러더리 쇼브)"라고 부르며, 성공률이 매우 높은 작전입니다.</p>' }
+);
+
+/* ---------- 수비 배치 ---------- */
+var OFFDIM = off(GUN.concat(WR11));
+ITEMS.defense.push(
+  { t: '갭 이름 (A / B / C / D)', lv: 'b', d: { o: OL.concat([['QB', 180, 192, 'QB', 'qb'], ['TE', 242, 160, 'TE']]), txt: [[170, 145, 'A', '#ffd84d', 12], [190, 145, 'A', '#ffd84d', 12], [150, 145, 'B', '#ffd84d', 12], [210, 145, 'B', '#ffd84d', 12], [130, 145, 'C', '#ffd84d', 12], [231, 145, 'C', '#ffd84d', 12], [256, 145, 'D', '#ffd84d', 12]] }, html:
+    '<p>라인 사이 빈틈을 <b>갭</b>이라 부르고, 가운데부터 A → B → C → D 순서로 이름을 붙입니다. 수비는 "누가 어느 갭을 책임지는지"로 런을 막습니다.</p>' +
+    '<p>"A갭 블리츠"는 센터와 가드 사이로 라인배커가 곧장 들어오는 것을 말합니다.</p>' },
+  { t: '4-3', lv: 'b', d: { o: OFFDIM, x: D43 }, html:
+    '<p>DL <b>4명</b> + LB <b>3명</b>. 앞의 4명이 각자 갭을 맡아 돌진하고, 라인배커 3명이 뒤에서 런과 짧은 패스를 정리합니다.</p>' +
+    '<span class="tag good">패스 러시를 DL 4명으로 해결</span><span class="tag">단순하고 빠른 수비</span>' },
+  { t: '3-4', lv: 'm', d: { o: OFFDIM, x: [['DE1', 140, 140, 'DE'], ['NT', 180, 140, 'NT'], ['DE2', 220, 140, 'DE'], ['OLB1', 112, 136, 'OLB'], ['OLB2', 252, 136, 'OLB'], ['ILB1', 165, 112, 'ILB'], ['ILB2', 198, 112, 'ILB'], ['CB1', 40, 132, 'CB'], ['CB2', 320, 132, 'CB'], ['FS', 165, 52, 'FS'], ['SS', 245, 72, 'SS']] }, html:
+    '<p>DL <b>3명</b> + LB <b>4명</b>. 가운데 덩치 큰 <b>노즈 태클(NT)</b>이 센터와 맞붙고, 바깥 라인배커(OLB) 2명이 서서 출발해 사실상 패스 러셔 역할을 합니다.</p>' +
+    '<span class="tag good">누가 돌진할지 숨기기 쉬움</span><span class="tag">OLB 에지 러셔가 핵심</span>' },
+  { t: '니켈 (4-2-5)', lv: 'b', d: { o: OFFDIM, x: nickel({ s1x: 150, s1y: 58, s2x: 220, s2y: 58 }) }, html:
+    '<p>라인배커 한 명 대신 <b>세 번째 코너백(니켈백)</b>을 넣어 DB가 5명입니다. 공격이 WR 3명을 쓰는 게 기본이 되면서 요즘 NFL에서 가장 많이 쓰는 수비 배치입니다.</p>' +
+    '<p class="note">※ DB 5명 = 5센트 동전(nickel)에서 따온 이름</p>' },
+  { t: '다임 (4-1-6)', lv: 'm', d: { o: off(GUN.concat(WR2x2)), x: [['DE1', 132, 140, 'DE'], ['DT1', 168, 140, 'DT'], ['DT2', 194, 140, 'DT'], ['DE2', 230, 140, 'DE'], ['M', 182, 112, 'M'], ['NB', 92, 126, 'NB'], ['DB', 268, 124, 'DB'], ['CB1', 40, 132, 'CB'], ['CB2', 320, 132, 'CB'], ['S1', 140, 58, 'S'], ['S2', 225, 58, 'S']] }, html:
+    '<p>DB를 <b>6명</b>까지 늘린 패스 전용 수비입니다. 3rd & long처럼 패스가 뻔한 상황에 나옵니다. 대신 런에는 약합니다.</p>' +
+    '<p class="note">※ DB 6명 = 10센트 동전(dime)</p>' },
+  { t: '블리츠 / 존 블리츠', sub: 'Fire Zone', lv: 'm', legend: ['def'], d: { o: OFFDIM, x: D43, z: [[60, 50, 50, 30, 'deep'], [180, 44, 58, 30, 'deep'], [300, 50, 50, 30, 'deep']], r: [
+      { p: 'M', d: 'L178 140 L182 178', k: 'def', t: [.08, .6] }, { p: 'SS', d: 'L238 112 L230 176', k: 'def', t: [.05, .65] }, { p: 'DE2', d: 'L252 124 L270 116', k: 'drop', t: [.1, .5] },
+      { p: 'DE1', d: 'L136 176', k: 'def', t: [.08, .55] }, { p: 'DT1', d: 'L166 176', k: 'def', t: [.08, .55] }, { p: 'DT2', d: 'L198 176', k: 'def', t: [.08, .55] },
+      { p: 'FS', d: 'L180 46', k: 'drop', t: [.1, .5] }, { p: 'W', d: 'L112 112', k: 'drop', t: [.1, .5] }] }, html:
+    '<p><b>블리츠</b>는 라인배커나 DB까지 QB에게 달려드는 것입니다. 사람이 많이 들어오는 만큼 뒤가 빕니다.</p>' +
+    '<p><b>존 블리츠(파이어존)</b>는 그 약점을 줄이는 방법입니다. 그림처럼 라인배커와 세이프티가 돌진하는 대신 DE 한 명이 뒤로 빠져 빈 구역을 메웁니다. 5명이 돌진하고 6명이 지역 방어(깊게 3명 + 얕게 3명)를 합니다.</p>' +
+    '<span class="tag">공격 라인은 누가 올지 몰라 헷갈림</span>' }
+);
+
+/* ---------- 커버리지 ---------- */
+var O22 = off(GUN.concat(WR2x2));
+ITEMS.coverage.push(
+  { t: '맨투맨 vs 지역 방어', lv: 'b', html:
+    '<ul><li><b>맨투맨 (Man)</b>: 각자 맡은 리시버를 끝까지 따라감. 리시버와 수비 개인 능력 싸움 → <span class="k">메시 / 슬랜트 / 크로스</span> 같은 엇갈리는 루트에 약함</li>' +
+    '<li><b>지역 방어 (Zone)</b>: 각자 구역을 지키고 그 안에 들어온 선수를 막음. 큰 실수는 적지만 구역 사이 <b>틈</b>이 생김 → <span class="k">컬 / 플러드 / 스매시</span>처럼 틈에 멈추거나 한 명을 위아래로 가르는 패스가 통함</li></ul>' +
+    '<p>커버리지 번호(커버 0 / 1 / 2 / 3 / 4)는 대략 <b>깊은 곳을 지키는 선수 수</b>를 뜻합니다. 수비는 스냅 직전 세이프티를 움직여 어떤 커버리지인지 숨깁니다.</p>' },
+  { t: '커버 0', lv: 'm', legend: ['def'], d: { o: O22, x: nickel({ s1x: 182, s1y: 88, s2x: 268, s2y: 120 }), man: [['CB1', 'X'], ['NB', 'H'], ['S2', 'Y'], ['CB2', 'Z'], ['S1', 'RB']], r: [
+      { p: 'W', d: 'L168 176', k: 'def', t: [.06, .5] }, { p: 'M', d: 'L196 176', k: 'def', t: [.06, .5] }, { p: 'DE1', d: 'L142 178', k: 'def', t: [.06, .5] }, { p: 'DE2', d: 'L222 178', k: 'def', t: [.06, .5] }, { p: 'DT1', d: 'L172 172', k: 'def', t: [.06, .5] }, { p: 'DT2', d: 'L190 172', k: 'def', t: [.06, .5] }] }, html:
+    '<p>깊은 곳을 지키는 사람 <b>0명</b>. 모두 맨투맨이고 남는 인원은 전부 돌진하는 올인 블리츠입니다.</p>' +
+    '<span class="tag good">QB가 빨리 던지지 못하면 색</span><span class="tag bad">한 명만 놓쳐도 터치다운</span>' },
+  { t: '커버 1 (맨 프리)', lv: 'm', legend: ['def'], d: { o: O22, x: nickel({ s1x: 180, s1y: 50, s2x: 268, s2y: 118 }), z: [[180, 40, 90, 28, 'deep', '딥 미들']], man: [['CB1', 'X'], ['NB', 'H'], ['S2', 'Y'], ['CB2', 'Z'], ['M', 'RB']] }, html:
+    '<p>깊은 가운데 세이프티 <b>1명</b> + 나머지는 맨투맨. 맨투맨으로 붙되 큰 한 방은 뒤의 세이프티가 막아 줍니다. 남은 라인배커 한 명이 가운데 짧은 곳을 지키면 "로버"라고 합니다.</p>' +
+    '<span class="tag good">타이트한 커버 + 러시 인원 확보</span><span class="tag bad">메시 / 크로스 / 좋은 1대1 매치업</span>' },
+  { t: '커버 2', lv: 'b', legend: ['def'], d: { o: O22, x: nickel({ cbY: 136 }), z: [[100, 48, 88, 30, 'deep', '딥 1/2'], [260, 48, 88, 30, 'deep', '딥 1/2'], [42, 118, 30, 16, 'under', '플랫'], [104, 112, 32, 16, 'under', '컬'], [180, 108, 30, 16, 'under', '훅'], [256, 112, 32, 16, 'under', '컬'], [318, 118, 30, 16, 'under', '플랫']], r: [
+      { p: 'S1', d: 'L100 50', k: 'drop', t: [.1, .6] }, { p: 'S2', d: 'L260 50', k: 'drop', t: [.1, .6] }, { p: 'CB1', d: 'L42 120', k: 'drop', t: [.1, .6] }, { p: 'CB2', d: 'L318 120', k: 'drop', t: [.1, .6] },
+      { p: 'NB', d: 'L104 114', k: 'drop', t: [.1, .6] }, { p: 'W', d: 'L180 110', k: 'drop', t: [.1, .6] }, { p: 'M', d: 'L256 114', k: 'drop', t: [.1, .6] }] }, html:
+    '<p>세이프티 <b>2명</b>이 깊은 곳을 반씩 나눠 지키고, 나머지 5명이 얕은 구역 5개를 맡습니다. 코너백은 바깥 짧은 곳(플랫)을 지키며 리시버를 밀어냅니다.</p>' +
+    '<span class="tag good">짧은 패스와 바깥 패스에 강함</span><span class="tag bad">두 세이프티 사이 가운데 깊은 곳</span><span class="tag bad">코너백과 세이프티 사이 사이드라인 (스매시)</span>' },
+  { t: '탐파 2', lv: 'm', legend: ['def'], d: { o: O22, x: nickel({ cbY: 136 }), z: [[90, 50, 76, 28, 'deep', '딥 1/2'], [270, 50, 76, 28, 'deep', '딥 1/2'], [180, 74, 34, 22, 'deep', '미들']], r: [
+      { p: 'M', d: 'L190 90 L180 76', k: 'drop', t: [.1, .7] }, { p: 'S1', d: 'L90 52', k: 'drop', t: [.1, .6] }, { p: 'S2', d: 'L270 52', k: 'drop', t: [.1, .6] }] }, html:
+    '<p>커버 2에서 가운데 라인배커(M)가 <b>깊은 가운데로 뛰어 내려가</b> 커버 2의 약점인 가운데 구멍을 메웁니다. 빠른 라인배커가 있어야 가능한 수비입니다.</p>' },
+  { t: '커버 3', lv: 'b', legend: ['def'], d: { o: O22, x: nickel({ s1x: 180, s1y: 52, s2x: 250, s2y: 100 }), z: [[58, 48, 52, 30, 'deep', '딥 1/3'], [180, 42, 60, 30, 'deep', '딥 1/3'], [302, 48, 52, 30, 'deep', '딥 1/3'], [52, 116, 34, 16, 'under', '플랫'], [130, 110, 36, 16, 'under', '훅/컬'], [230, 110, 36, 16, 'under', '훅/컬'], [308, 116, 34, 16, 'under', '플랫']], r: [
+      { p: 'CB1', d: 'L58 52', k: 'drop', t: [.1, .6] }, { p: 'CB2', d: 'L302 52', k: 'drop', t: [.1, .6] }, { p: 'S1', d: 'L180 46', k: 'drop', t: [.1, .6] },
+      { p: 'NB', d: 'L52 118', k: 'drop', t: [.1, .6] }, { p: 'W', d: 'L130 112', k: 'drop', t: [.1, .6] }, { p: 'M', d: 'L230 112', k: 'drop', t: [.1, .6] }, { p: 'S2', d: 'L308 118', k: 'drop', t: [.1, .6] }] }, html:
+    '<p>깊은 곳을 <b>3명</b>(코너백 2명 + 세이프티 1명)이 3등분하고, 얕은 곳은 4명이 지킵니다. 다른 세이프티 한 명이 앞으로 내려와 런 수비를 도울 수 있어 가장 많이 쓰이는 지역 방어입니다.</p>' +
+    '<span class="tag good">큰 한 방을 잘 막음</span><span class="tag bad">시임(포 버티컬)</span><span class="tag bad">플랫과 컬 사이 (플러드)</span>' },
+  { t: '커버 4 (쿼터스)', lv: 'm', legend: ['def'], d: { o: O22, x: nickel({ cbY: 128, s1x: 130, s1y: 82, s2x: 230, s2y: 82 }), z: [[48, 46, 40, 28, 'deep', '1/4'], [138, 42, 46, 28, 'deep', '1/4'], [222, 42, 46, 28, 'deep', '1/4'], [312, 46, 40, 28, 'deep', '1/4'], [70, 118, 40, 15, 'under'], [180, 112, 46, 15, 'under'], [290, 118, 40, 15, 'under']], r: [
+      { p: 'CB1', d: 'L48 52', k: 'drop', t: [.1, .6] }, { p: 'CB2', d: 'L312 52', k: 'drop', t: [.1, .6] }, { p: 'S1', d: 'L138 48', k: 'drop', t: [.1, .6] }, { p: 'S2', d: 'L222 48', k: 'drop', t: [.1, .6] }] }, html:
+    '<p>깊은 곳을 <b>4명</b>이 4등분합니다. 깊은 패스에 가장 강하고, 세이프티가 리시버의 루트를 보고 짧으면 런이나 짧은 패스로 내려오기도 합니다(패턴 매칭).</p>' +
+    '<span class="tag good">깊은 패스 / 포 버티컬 차단</span><span class="tag bad">얕은 구역은 3명뿐</span><span class="tag bad">바깥 짧은 패스</span>' }
+);
+
+/* ---------- 용어 / 반칙 / 기록 약어 ---------- */
+var TERMS = [
+  ['스크리미지 라인', 'LOS', '공이 놓인 가상의 선. 공격과 수비가 이 선을 사이에 두고 마주 섬'],
+  ['스냅', 'Snap', '센터가 다리 사이로 QB에게 공을 넘기며 플레이가 시작되는 순간'],
+  ['허들', 'Huddle', '플레이 전 동그랗게 모여 작전을 전달하는 것. 노허들 = 모이지 않고 빠르게 진행'],
+  ['오디블', 'Audible', 'QB가 수비 배치를 보고 스냅 직전 작전을 바꾸는 것'],
+  ['핸드오프', 'Handoff', 'QB가 RB에게 손으로 공을 건네는 것'],
+  ['드롭백', 'Dropback', 'QB가 스냅 후 뒤로 물러나 패스 준비를 하는 것'],
+  ['포켓', 'Pocket', '라인이 QB 주변에 만든 보호 공간'],
+  ['스크램블', 'Scramble', '포켓이 무너졌을 때 QB가 뛰어 나가는 것'],
+  ['색', 'Sack', '패스하려던 QB가 스크리미지 라인 뒤에서 태클당하는 것'],
+  ['인터셉션', 'INT', '수비가 패스를 가로채는 것. 그대로 TD까지 가면 픽식스(Pick-six)'],
+  ['펌블', 'Fumble', '공을 들고 있다가 놓치는 것. 누구든 주우면 그 팀 공'],
+  ['턴오버', 'Turnover', '인터셉션 / 펌블로 공격권이 넘어가는 것'],
+  ['인컴플리트', 'Incomplete', '패스가 땅에 떨어지거나 잡지 못함. 시계가 멈춤'],
+  ['YAC', 'Yards After Catch', '공을 잡은 뒤 달려서 더 얻은 야드'],
+  ['레드존', 'Red Zone', '상대 20야드 라인 안쪽'],
+  ['투 포제션', 'Two-possession', '두 번 공격해야 따라잡는 점수 차 (보통 9점 이상)'],
+  ['플레이액션', 'Play-action', '런 페이크 뒤 패스'],
+  ['블리츠', 'Blitz', 'LB / DB까지 QB에게 돌진하는 것'],
+  ['프레스', 'Press', '코너백이 스냅 직후 리시버를 손으로 밀어 출발을 늦추는 것'],
+  ['박스', 'Box', '라인 근처 직사각형 구역. "박스에 8명" = 런을 막으려 많이 내려옴'],
+  ['에지', 'Edge', '라인 바깥 끝 / 그곳에서 돌진하는 패스 러셔'],
+  ['펀트', 'Punt', '4다운에 공을 멀리 차서 공격권을 넘기는 것'],
+  ['온사이드 킥', 'Onside Kick', '킥오프를 짧게 차서 다시 공을 되찾으려는 도박'],
+  ['터치백', 'Touchback', '킥을 엔드존에서 끝내 정해진 위치에서 공격을 시작하는 것'],
+  ['페어 캐치', 'Fair Catch', '손을 흔들고 공을 받아 태클을 피하는 대신 전진 포기'],
+  ['니일다운', 'Kneel', '이기는 팀이 시간을 흘려보내려 QB가 바로 무릎 꿇는 것 (빅토리 포메이션)'],
+  ['스파이크', 'Spike', '시계를 멈추려고 QB가 공을 바로 땅에 던지는 것 (다운 하나 소모)'],
+  ['투미닛 드릴', '2-minute Drill', '전반 / 경기 막판 시간이 없을 때 빠르게 몰아치는 공격'],
+  ['챌린지', 'Challenge', '감독이 빨간 깃발을 던져 판정에 비디오 판독을 요청하는 것'],
+  ['헤일 메리', 'Hail Mary', '마지막 순간 엔드존으로 길게 던지는 기도 같은 패스'],
+  ['4th & 고', 'Go for it', '4다운에 펀트 / 필드골 대신 그대로 공격을 시도하는 것'],
+  ['쓰리 앤 아웃', 'Three and out', '세 번 만에 퍼스트 다운을 못 얻고 펀트하는 것'],
+  ['드라이브', 'Drive', '한 번 공격권을 잡아 끝날 때까지의 연속 공격'],
+  ['바이 위크', 'Bye Week', '시즌 중 경기가 없는 쉬는 주']
+];
+var STATS = [
+  ['C/ATT', '패스 성공 / 시도'], ['YDS', '야드'], ['AVG', '평균 야드'], ['TD', '터치다운'], ['INT', '인터셉션'], ['SACKS', '색 당한 횟수 (공격) / 색 기록 (수비)'],
+  ['QBR / RTG', 'QB 평가 지수 (ESPN QBR / 패서 레이팅)'], ['CAR', '런 시도 횟수'], ['REC', '패스 받은 횟수'], ['TGTS', '패스가 자기에게 온 횟수 (타깃)'],
+  ['LONG', '가장 길게 얻은 야드'], ['TOT', '태클 합계'], ['SOLO', '혼자 한 태클'], ['TFL', '라인 뒤에서 한 태클 (Tackle For Loss)'], ['QB HTS', 'QB를 친 횟수'],
+  ['PD', '패스를 쳐낸 횟수'], ['FF / FR', '펌블 유도 / 펌블 리커버리'], ['FG', '필드골 성공 / 시도'], ['XP', 'PAT 성공 / 시도'], ['PTS', '득점']
+];
+var PEN = [
+  ['폴스 스타트', 'False Start', '공격', '5야드', '스냅 전에 공격 선수가 움직임'],
+  ['오프사이드 / 인크로치먼트', 'Offside', '수비', '5야드', '스냅 전에 수비가 스크리미지 라인을 넘음'],
+  ['딜레이 오브 게임', 'Delay of Game', '공격', '5야드', '플레이 시계(40초) 안에 스냅 못 함'],
+  ['일리걸 포메이션', 'Illegal Formation', '공격', '5야드', '라인에 7명 미만 등 배치 규칙 위반'],
+  ['12명 출전', 'Too Many Men', '양쪽', '5야드', '필드에 12명 이상'],
+  ['홀딩 (공격)', 'Offensive Holding', '공격', '10야드', '블록하면서 수비를 붙잡음. 가장 흔한 반칙'],
+  ['홀딩 (수비)', 'Defensive Holding', '수비', '5야드 + 자동 퍼스트 다운', '패스 전에 리시버를 붙잡음'],
+  ['일리걸 컨택트', 'Illegal Contact', '수비', '5야드 + 자동 퍼스트 다운', '5야드 넘어서 리시버를 밀침 (패스 전)'],
+  ['패스 방해 (수비)', 'Defensive PI', '수비', '반칙 지점 + 자동 퍼스트 다운', '공이 오는 중 리시버를 방해. 엔드존이면 1야드 라인'],
+  ['패스 방해 (공격)', 'Offensive PI', '공격', '10야드', '리시버가 수비를 밀고 공간을 만듦'],
+  ['인텐셔널 그라운딩', 'Intentional Grounding', '공격', '10야드 또는 반칙 지점 + 다운 소모', '색을 피하려고 받을 사람 없는 곳에 던짐 (포켓 안)'],
+  ['러핑 더 패서', 'Roughing the Passer', '수비', '15야드 + 자동 퍼스트 다운', '패스한 뒤 QB를 늦게 / 머리 쪽으로 가격'],
+  ['페이스마스크', 'Face Mask', '양쪽', '15야드', '헬멧 앞 철망을 잡아당김'],
+  ['언네세서리 러프니스', 'Unnecessary Roughness', '양쪽', '15야드', '플레이와 상관없는 과격한 행동'],
+  ['언스포츠맨라이크', 'Unsportsmanlike Conduct', '양쪽', '15야드', '도발 / 과도한 세리머니 / 욕설 등'],
+  ['블록 인 더 백', 'Illegal Block in the Back', '양쪽', '10야드', '등 뒤에서 미는 블록 (주로 리턴 때)'],
+  ['홀스 칼라', 'Horse-Collar', '수비', '15야드', '어깨패드 안쪽 목덜미를 잡아 넘어뜨림'],
+  ['러핑 더 키커', 'Roughing the Kicker', '수비', '15야드 + 자동 퍼스트 다운', '키커 / 펀터를 세게 침 (살짝 닿으면 러닝 인투 = 5야드)']
+];
+
+/* ---------- 퀴즈 ---------- */
+var QUIZ = [
+  ['퍼스트 다운을 얻으려면 몇 번 안에 몇 야드를 가야 할까요?', ['3번 안에 10야드', '4번 안에 10야드', '4번 안에 5야드', '5번 안에 15야드'], 1, '공격은 4번의 기회(다운) 안에 10야드를 전진하면 다시 4번의 기회를 얻습니다.'],
+  ['터치다운 뒤 킥(PAT)이 아니라 2야드 라인에서 다시 공격해 성공하면 몇 점일까요?', ['1점', '2점', '3점', '6점'], 1, '2점 컨버전입니다. 킥 PAT는 1점입니다.'],
+  ['세이프티(득점)가 나오면 어느 팀이 몇 점을 얻을까요?', ['공격팀 2점', '수비팀 2점', '수비팀 3점', '공격팀 1점'], 1, '공격팀이 자기 엔드존에서 태클당하면 수비팀이 2점을 얻고 킥으로 공도 넘겨받습니다.'],
+  ['"11 퍼스널"은 어떤 구성일까요?', ['RB 1 / TE 1 / WR 3', 'RB 1 / TE 1 / WR 1', 'QB 1 / RB 1 / WR 9', 'RB 2 / TE 1 / WR 2'], 0, '앞 숫자 = RB 수, 뒤 숫자 = TE 수. 나머지 3명이 WR입니다.'],
+  ['QB가 센터 뒤 5~7야드 떨어져서 스냅을 받는 포메이션은?', ['I 포메이션', '언더 센터', '샷건', '터시 푸시'], 2, '샷건은 QB가 멀리 서서 수비를 넓게 보며 빨리 던질 수 있습니다.'],
+  ['루트 트리에서 홀수 번호 루트는 대체로 어느 방향으로 꺾을까요?', ['안쪽 (필드 가운데)', '바깥쪽 (사이드라인)', '뒤쪽', '방향 없음'], 1, '홀수 = 바깥, 짝수 = 안쪽이 일반적인 약속입니다. 예) 5번 아웃 / 6번 인.'],
+  ['2~3걸음 뒤 안쪽 대각선으로 꺾는, 블리츠 상대로 좋은 빠른 루트는?', ['고', '컴백', '슬랜트', '코너'], 2, '슬랜트는 공이 빨리 나가서 블리츠와 맨투맨 상대로 강합니다.'],
+  ['막판에 공을 잡고 바로 사이드라인 밖으로 나가 시계를 멈추기 좋은 루트는?', ['아웃', '드래그', '포스트', '컬'], 0, '아웃 루트는 사이드라인 쪽으로 꺾어서 잡자마자 밖으로 나갈 수 있습니다.'],
+  ['깊은 곳을 세이프티 2명이 반씩 나눠 지키는 커버리지는?', ['커버 0', '커버 1', '커버 2', '커버 3'], 2, '커버 2는 딥 1/2 두 구역 + 얕은 구역 5개입니다.'],
+  ['깊은 곳을 3등분해 코너백 2명과 세이프티 1명이 지키는 커버리지는?', ['커버 1', '커버 2', '커버 3', '커버 4'], 2, '커버 3입니다. 남는 세이프티가 앞으로 내려와 런 수비를 도울 수 있습니다.'],
+  ['깊은 곳을 지키는 선수 없이 전원 맨투맨 + 올인 블리츠를 하는 커버리지는?', ['커버 0', '커버 1', '커버 2', '탐파 2'], 0, '커버 0은 한 명만 놓쳐도 큰 점수를 내줄 수 있는 도박입니다.'],
+  ['두 리시버가 얕게 반대 방향으로 엇갈리며 맨투맨 수비를 꼬이게 하는 콘셉트는?', ['스매시', '메시', '포 버티컬', '파워'], 1, '메시는 맨투맨 수비가 서로 부딪히게(픽 / 러브) 만드는 효과가 있습니다.'],
+  ['바깥 힛치 + 안쪽 코너로 커버 2 코너백을 위아래로 가르는 콘셉트는?', ['플러드', '스매시', 'RPO', '스크린'], 1, '스매시입니다. 한 수비수를 높이로 가르는 것을 하이-로우라고 부릅니다.'],
+  ['리시버 4명이 모두 깊게 달려 커버 3의 깊은 수비 3명을 무너뜨리는 콘셉트는?', ['메시', '포 버티컬', '드래그', '휠'], 1, '깊은 수비가 3명인데 깊게 가는 리시버가 4명이라 한 명이 비게 됩니다.'],
+  ['반대쪽 가드가 라인 뒤로 돌아 나와 길을 여는 런은?', ['인사이드 존', '파워', '스크린', 'QB 스닉'], 1, '가드가 돌아 나오는 것을 풀링이라고 하고, 파워 / 카운터 런에서 볼 수 있습니다.'],
+  ['QB가 스냅 후 수비 한 명을 보고 런과 패스 중 고르는 작전은?', ['플레이액션', 'RPO', '스크린', '헤일 메리'], 1, 'RPO(Run-Pass Option). 라인배커가 런을 막으러 나오면 그 뒤로 던집니다.'],
+  ['라인이 일부러 수비를 통과시킨 뒤 RB 앞에 벽을 만드는 작전은?', ['스크린', '파워', '아웃사이드 존', '부트렉'], 0, '스크린은 블리츠나 강한 패스 러시를 역이용합니다.'],
+  ['니켈 수비는 DB(코너백 + 세이프티)가 몇 명일까요?', ['4명', '5명', '6명', '7명'], 1, '세 번째 코너백(니켈백)을 넣어 DB가 5명입니다. 6명이면 다임입니다.'],
+  ['3-4 수비에서 가운데 센터와 마주 서는 덩치 큰 선수는?', ['노즈 태클 (NT)', '프리 세이프티', '니켈백', '마이크 라인배커'], 0, '노즈 태클이 센터와 가드 두 명을 상대하며 가운데를 버팁니다.'],
+  ['센터와 가드 사이 틈을 부르는 이름은?', ['A갭', 'B갭', 'C갭', 'D갭'], 0, '가운데부터 A → B → C → D 순서입니다.'],
+  ['스냅 전에 공격 선수가 움직이면 받는 반칙과 벌칙은?', ['홀딩 10야드', '폴스 스타트 5야드', '오프사이드 5야드', '페이스마스크 15야드'], 1, '폴스 스타트는 공격 반칙, 5야드 후퇴입니다.'],
+  ['공격 라인이 수비를 붙잡는 가장 흔한 반칙의 벌칙은?', ['5야드', '10야드', '15야드', '다운 소모'], 1, '공격 홀딩은 10야드입니다.'],
+  ['수비 패스 방해(DPI)의 벌칙은?', ['5야드', '10야드', '반칙 지점부터 + 자동 퍼스트 다운', '15야드 + 퇴장'], 2, '반칙이 난 지점에 공을 놓고 자동 퍼스트 다운까지 줘서 매우 큰 반칙입니다.'],
+  ['QB가 패스한 뒤 늦게 / 머리 쪽을 가격하면?', ['러핑 더 패서 15야드 + 자동 퍼스트 다운', '홀딩 10야드', '폴스 스타트 5야드', '반칙 아님'], 0, 'QB 보호 규칙입니다.'],
+  ['패스하려던 QB가 스크리미지 라인 뒤에서 태클당하는 것은?', ['인터셉션', '색', '펌블', '세이프티'], 1, '색(Sack)입니다. 엔드존 안이면 세이프티가 됩니다.'],
+  ['수비가 패스를 가로채 그대로 터치다운까지 가면 부르는 말은?', ['픽식스', '헤일 메리', '쓰리 앤 아웃', '터치백'], 0, '인터셉션(픽) + 6점이라 픽식스입니다.'],
+  ['경기 기록에서 "C/ATT 22/30"의 뜻은?', ['30번 던져 22번 성공', '22번 달려 30야드', '22야드 중 30야드', '22번 받고 30번 타깃'], 0, 'C = Completions(성공), ATT = Attempts(시도).'],
+  ['"TFL"은 어떤 기록일까요?', ['터치다운 수', '스크리미지 라인 뒤에서 한 태클', '필드골 실패', '타임아웃 수'], 1, 'Tackle For Loss. 공격이 야드를 잃게 만든 태클입니다.'],
+  ['정규시즌 남은 시간 2:00에 자동으로 시계가 멈추는 것은?', ['하프타임', '투미닛 워닝', '챌린지', '타임아웃'], 1, '2쿼터와 4쿼터에 한 번씩 있는 투미닛 워닝입니다.'],
+  ['런을 하는 척 페이크한 뒤 던지는 패스는?', ['스크린', '플레이액션', '스윙', 'RPO'], 1, '플레이액션입니다. 런이 잘 될수록 더 잘 속습니다.'],
+  ['커버 2에서 가운데 라인배커가 깊은 가운데로 뛰어 내려가는 수비는?', ['커버 0', '탐파 2', '커버 4', '다임'], 1, '탐파 2는 커버 2의 가운데 구멍을 라인배커가 메웁니다.'],
+  ['이기는 팀이 시간을 흘려보내려 QB가 스냅 받자마자 무릎을 꿇는 것은?', ['스파이크', '니일다운', '페어 캐치', '터치백'], 1, '니일다운(빅토리 포메이션). 시계를 멈추려고 공을 내리꽂는 건 스파이크입니다.']
+];
+
+/* =========================================================
+   화면
+   ========================================================= */
+var tabs = document.getElementById('tabs'), main = document.getElementById('main');
+var cur = 'basics';
+var DATA = {};
+
+function legendHtml(keys) {
+  if (!keys) return '';
+  return '<div class="legend">' + keys.map(function (k) { return '<span><i style="background:' + LG[k][0] + '"></i>' + LG[k][1] + '</span>'; }).join('') + '</div>';
+}
+function overviewSvg() {
+  var s = '<svg viewBox="0 0 360 150" xmlns="http:' + '/' + '/www.w3.org/2000/svg"><rect width="360" height="150" fill="#1d5434"/>';
+  s += '<rect x="10" y="20" width="28" height="110" fill="#14402a" stroke="#fff" stroke-opacity=".6"/><rect x="322" y="20" width="28" height="110" fill="#14402a" stroke="#fff" stroke-opacity=".6"/>';
+  s += '<text x="24" y="78" fill="#cfe8d6" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(-90 24 75)">END ZONE</text><text x="336" y="78" fill="#cfe8d6" font-size="9" font-weight="800" text-anchor="middle" transform="rotate(90 336 75)">END ZONE</text>';
+  for (var i = 0; i <= 20; i++) {
+    var x = 38 + i * 14.2;
+    s += '<line x1="' + x + '" x2="' + x + '" y1="20" y2="130" stroke="#fff" stroke-opacity="' + (i % 2 ? .16 : .45) + '"/>';
+    if (i % 2 === 0 && i > 0 && i < 20) { var n = i <= 10 ? i * 5 : (20 - i) * 5; s += '<text x="' + x + '" y="40" fill="#fff" fill-opacity=".75" font-size="9" font-weight="800" text-anchor="middle">' + n + '</text><text x="' + x + '" y="120" fill="#fff" fill-opacity=".75" font-size="9" font-weight="800" text-anchor="middle">' + n + '</text>'; }
+  }
+  s += '<rect x="38" y="20" width="284" height="110" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".7"/>';
+  s += '<rect x="265" y="20" width="57" height="110" fill="rgba(255,107,107,.16)"/><text x="293" y="72" fill="#ffb3b3" font-size="9" font-weight="800" text-anchor="middle">레드존</text><text x="293" y="84" fill="#ffb3b3" font-size="8" text-anchor="middle">(20야드 안)</text>';
+  s += '<path d="M8 62 L8 88 M8 75 L2 75 M2 66 L2 84" stroke="#ffd84d" stroke-width="2" fill="none"/><path d="M352 62 L352 88 M352 75 L358 75 M358 66 L358 84" stroke="#ffd84d" stroke-width="2" fill="none"/>';
+  s += '<text x="180" y="146" fill="#cfe8d6" font-size="9" text-anchor="middle">← 100야드 (엔드존 사이) →</text></svg>';
+  return s;
+}
+function cardHtml(it, i) {
+  var h = '<div class="card" id="c-' + i + '"><h3>' + esc(it.t) + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + (it.lv ? '<span class="lvl ' + it.lv + '">' + (it.lv === 'b' ? '초급' : '중급') + '</span>' : '') + '</h3>';
+  if (it.svg === 'overview') h += '<div class="body" style="padding-bottom:0"></div><div class="dg">' + overviewSvg() + '</div>';
+  else if (it.d) {
+    var movers = (it.d.r || []).length;
+    h += legendHtml(it.legend || (movers ? ['pass'] : null)) + '<div class="dg" style="margin-top:8px">' + diagram(it.d) + (movers && !it.noPlay ? '<button class="play" data-i="' + i + '">▶ 움직여 보기</button>' : '') + '</div>';
+  }
+  return h + '<div class="body">' + it.html + '</div></div>';
+}
+function renderSection(id, focus) {
+  cur = id;
+  [].forEach.call(tabs.children, function (b) { b.classList.toggle('on', b.dataset.s === id); });
+  var sec = SECTIONS.filter(function (s) { return s.id === id; })[0];
+  var h = sec.intro ? '<p class="intro">' + sec.intro + '</p>' : '';
+  if (id === 'glossary') h += glossaryHtml();
+  else if (id === 'quiz') h += quizHtml();
+  else { DATA = ITEMS[id]; h += DATA.map(cardHtml).join(''); }
+  main.innerHTML = h;
+  if (id === 'glossary') bindGlossary(focus);
+  if (id === 'quiz') bindQuiz();
+  if (!focus) window.scrollTo(0, 0);
+  try { history.replaceState(null, '', '#' + id + (focus ? '-' + focus : '')); } catch (e) {}
+  var b = tabs.querySelector('.on'); if (b && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+main.addEventListener('click', function (e) {
+  var b = e.target.closest('.play'); if (!b) return;
+  var it = DATA[+b.dataset.i]; animate(b.parentNode, it.d);
+});
+
+function glossaryHtml() {
+  var h = '<input class="search" id="gq" placeholder="용어 / 반칙 / 기록 약어 검색 (예: 홀딩, 색, TFL)">';
+  h += '<div class="sub" data-g="t">용어</div><div class="gl">' + TERMS.map(function (t) { return '<div class="gi" data-q="' + esc((t[0] + ' ' + t[1] + ' ' + t[2]).toLowerCase()) + '"><b>' + esc(t[0]) + '</b><em>' + esc(t[1]) + '</em><br>' + esc(t[2]) + '</div>'; }).join('') + '</div>';
+  h += '<div class="sub" id="g-stats" data-g="s">경기 기록 약어</div><div class="gl">' + STATS.map(function (t) { return '<div class="gi" data-q="' + esc((t[0] + ' ' + t[1]).toLowerCase()) + '"><b>' + esc(t[0]) + '</b><br>' + esc(t[1]) + '</div>'; }).join('') + '</div>';
+  h += '<div class="sub" id="g-pen" data-g="p">반칙과 벌칙</div><div class="gl">' + PEN.map(function (t) { return '<div class="gi" data-q="' + esc((t[0] + ' ' + t[1] + ' ' + t[4]).toLowerCase()) + '"><b>' + esc(t[0]) + '</b><em>' + esc(t[1]) + ' / ' + t[2] + '</em><br><span style="color:#ffd84d;font-weight:700">' + esc(t[3]) + '</span> / ' + esc(t[4]) + '</div>'; }).join('') + '</div>';
+  h += '<p class="note">※ 반칙 야드는 NFL 기준이며 반칙 위치 / 상황에 따라 달라질 수 있습니다. 수비 반칙 중 일부는 자동 퍼스트 다운이 붙습니다.</p>';
+  return h;
+}
+function bindGlossary(focus) {
+  var q = document.getElementById('gq');
+  q.addEventListener('input', function () {
+    var v = q.value.trim().toLowerCase();
+    [].forEach.call(main.querySelectorAll('.gi'), function (g) { g.style.display = !v || g.dataset.q.indexOf(v) >= 0 ? '' : 'none'; });
+    [].forEach.call(main.querySelectorAll('.sub'), function (s) { var n = s.nextElementSibling; s.style.display = [].some.call(n.children, function (c) { return c.style.display !== 'none'; }) ? '' : 'none'; });
+  });
+  if (focus === 'stats' || focus === 'pen') { var el = document.getElementById('g-' + focus); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -60); }, 30); }
+}
+
+/* ---------- 퀴즈: 이번 주 3문제 (한국시간 주 단위로 모두 같은 문제), 연습은 전체 ---------- */
+function weekId() {
+  var d = new Date(Date.now() + 9 * 3600e3), day = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - day + 3);
+  var y = d.getUTCFullYear(), jan4 = new Date(Date.UTC(y, 0, 4));
+  var wk = 1 + Math.round(((d - jan4) / 864e5 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+  return y + '-W' + (wk < 10 ? '0' : '') + wk;
+}
+function weekQs() {
+  var id = weekId(), seed = 0;
+  for (var i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
+  var idx = QUIZ.map(function (_, i) { return i; });
+  for (var j = idx.length - 1; j > 0; j--) { seed = (seed * 1103515245 + 12345) >>> 0; var k = seed % (j + 1); var t = idx[j]; idx[j] = idx[k]; idx[k] = t; }
+  return idx.slice(0, 3);
+}
+var QS = { mode: null, list: [], i: 0, score: 0, answered: false };
+var PARENT = { name: '', loggedIn: false, saved: {} };
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function quizHtml() {
+  var wid = weekId(), done = lsGet('learnq_' + wid);
+  var h = '<div class="card"><div class="qres">';
+  h += '<div style="font-size:30px">🧠</div><h3 style="padding:6px 0 0">이번 주 퀴즈 <small>' + wid.replace('-W', '년 ') + '주차</small></h3>';
+  if (done != null) h += '<p>이번 주 기록: <b style="color:var(--acc)">' + done + ' / 3</b>' + (+done === 3 ? ' 🎉' : '') + '</p><p class="note" style="text-align:center">다음 주 월요일에 새 문제가 나옵니다. 아래 연습 문제는 언제든 풀 수 있습니다.</p>';
+  else h += '<p>매주 3문제, 첫 도전 결과만 기록됩니다.<br><b>3문제 모두 맞히면 참가자 순위에 📖 배지</b>가 붙습니다.</p><p style="margin-top:12px"><button class="btn" id="qStartW">이번 주 퀴즈 풀기</button></p>';
+  h += '</div></div>';
+  h += '<div class="card"><div class="qres"><h3 style="padding:0">연습 문제 <small>전체 ' + QUIZ.length + '문제 / 기록 없음</small></h3><p style="margin-top:10px"><button class="btn ghost" id="qStartP">무작위 10문제</button></p></div></div>';
+  h += '<div id="qbox"></div>';
+  return h;
+}
+function bindQuiz() {
+  var w = document.getElementById('qStartW'), p = document.getElementById('qStartP');
+  if (w) w.onclick = function () { startQuiz('week', weekQs()); };
+  if (p) p.onclick = function () { var a = QUIZ.map(function (_, i) { return i; }).sort(function () { return Math.random() - .5; }).slice(0, 10); startQuiz('practice', a); };
+}
+function startQuiz(mode, list) { QS = { mode: mode, list: list, i: 0, score: 0, answered: false }; main.innerHTML = '<div id="qbox"></div>'; showQ(); window.scrollTo(0, 0); }
+function showQ() {
+  var box = document.getElementById('qbox'), q = QUIZ[QS.list[QS.i]];
+  var order = q[1].map(function (_, i) { return i; });
+  box.innerHTML = '<div class="card"><div class="qz"><div class="qn">' + (QS.mode === 'week' ? '이번 주 퀴즈' : '연습') + ' ' + (QS.i + 1) + ' / ' + QS.list.length + '</div><div class="qt">' + esc(q[0]) + '</div>' +
+    order.map(function (i) { return '<button class="op" data-a="' + i + '">' + esc(q[1][i]) + '</button>'; }).join('') + '<div id="qex"></div></div></div>';
+  QS.answered = false;
+  [].forEach.call(box.querySelectorAll('.op'), function (b) { b.onclick = function () { answer(+b.dataset.a); }; });
+}
+function answer(a) {
+  if (QS.answered) return; QS.answered = true;
+  var q = QUIZ[QS.list[QS.i]], ok = a === q[2];
+  if (ok) QS.score++;
+  [].forEach.call(document.querySelectorAll('.op'), function (b) { b.disabled = true; var v = +b.dataset.a; if (v === q[2]) b.classList.add('ok'); else if (v === a) b.classList.add('no'); });
+  var last = QS.i === QS.list.length - 1;
+  document.getElementById('qex').innerHTML = '<div class="ex"><b style="color:' + (ok ? 'var(--green)' : 'var(--red)') + '">' + (ok ? '정답입니다.' : '오답입니다.') + '</b> ' + esc(q[3]) + '</div>' +
+    '<div class="nav"><span class="note" style="margin:0">맞힌 문제 ' + QS.score + '</span><button class="btn" id="qNext">' + (last ? '결과 보기' : '다음 문제') + '</button></div>';
+  document.getElementById('qNext').onclick = function () { if (last) finish(); else { QS.i++; showQ(); } };
+}
+function finish() {
+  var box = document.getElementById('qbox'), n = QS.list.length;
+  var h = '<div class="card"><div class="qres"><div class="big">' + QS.score + ' / ' + n + '</div>';
+  if (QS.mode === 'week') {
+    var wid = weekId();
+    if (lsGet('learnq_' + wid) == null) {
+      lsSet('learnq_' + wid, QS.score);
+      try { parent.postMessage({ type: 'learnQuiz', week: wid, score: QS.score }, '*'); } catch (e) {}
+    }
+    h += '<p>' + (QS.score === 3 ? '만점입니다. 📖 배지가 순위표에 붙습니다.' : '이번 주 기록이 저장되었습니다. 다음 주에 다시 도전해 보세요.') + '</p>';
+    h += '<p class="note" style="text-align:center" id="qsave">' + (PARENT.loggedIn ? '기록 저장 중…' : '앱에서 로그인한 상태로 풀어야 배지가 기록됩니다.') + '</p>';
+  } else h += '<p>' + (QS.score >= n * .8 ? '훌륭합니다.' : QS.score >= n / 2 ? '좋습니다. 틀린 부분은 해당 탭에서 다시 확인해 보세요.' : '기초 탭부터 천천히 읽어 보세요.') + '</p>';
+  h += '<p style="margin-top:12px"><button class="btn ghost" id="qBack">퀴즈 처음으로</button></p></div></div>';
+  box.innerHTML = h;
+  document.getElementById('qBack').onclick = function () { renderSection('quiz'); };
+}
+window.addEventListener('message', function (e) {
+  var m = e.data || {};
+  if (m.type === 'learnHello') { PARENT.loggedIn = !!m.loggedIn; PARENT.name = m.name || ''; }
+  if (m.type === 'learnQuizSaved') { var el = document.getElementById('qsave'); if (el) el.textContent = m.ok ? '기록되었습니다.' : (m.msg || '기록하지 못했습니다.'); }
+  if (m.type === 'learnGo' && m.sec) renderSection(m.sec, m.focus);
+});
+
+tabs.innerHTML = SECTIONS.map(function (s) { return '<button data-s="' + s.id + '">' + s.name + '</button>'; }).join('');
+tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) renderSection(b.dataset.s); });
+var h0 = (location.hash || '').slice(1).split('-');
+renderSection(SECTIONS.some(function (s) { return s.id === h0[0]; }) ? h0[0] : 'basics', h0[1]);
+try { parent.postMessage({ type: 'learnReady' }, '*'); } catch (e) {}
+})();
+</script>
+</body>
+</html>
